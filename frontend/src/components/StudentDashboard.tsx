@@ -1,19 +1,48 @@
-import { useState } from 'react'
-import Navbar from './Navbar'
+import { useState, useEffect, useCallback } from 'react';
+import Navbar from './Navbar';
+import ClockInOut from './ClockInOut';
+import API from '../api';
+
+interface AttendanceRecord {
+  id: number;
+  date: string;
+  status: string;
+  clock_in_time: string | null;
+  clock_out_time: string | null;
+  hours_worked: number | null;
+  distance_m: number | null;
+  is_verified: boolean;
+}
 
 function StudentDashboard() {
-  const studentName = 'John Doe'
-  const [isClockedIn, setIsClockedIn] = useState(false)
+  const [studentName, setStudentName] = useState('Student');
+  const [recentAttendance, setRecentAttendance] = useState<AttendanceRecord[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  const recentAttendance = [
-    { date: '2026-08-07', status: 'Present', hours: '8h' },
-    { date: '2026-08-06', status: 'Present', hours: '7.5h' },
-    { date: '2026-08-05', status: 'Missed', hours: '0h' },
-  ]
+  const fetchAttendance = useCallback(async () => {
+    try {
+      const response = await API.get<AttendanceRecord[]>('attendance/');
+      setRecentAttendance(response.data);
+    } catch (error) {
+      console.error('Error fetching attendance records:', error);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
-  function handleClockToggle() {
-    setIsClockedIn(!isClockedIn)
-  }
+  useEffect(() => {
+    const fetchProfile = async () => {
+      try {
+        const response = await API.get<{ username: string }>('me/');
+        setStudentName(response.data.username);
+      } catch (error) {
+        console.error('Error fetching profile:', error);
+      }
+    };
+
+    fetchProfile();
+    fetchAttendance();
+  }, [fetchAttendance]);
 
   return (
     <div className="min-h-screen bg-gray-100">
@@ -24,42 +53,51 @@ function StudentDashboard() {
           Welcome, {studentName}
         </h1>
 
-        <div className="mb-6 rounded-lg bg-white p-6 shadow-md">
-          <p className="mb-4 text-gray-600">
-            Status: {isClockedIn ? 'Clocked In' : 'Clocked Out'}
-          </p>
-
-          <button
-            onClick={handleClockToggle}
-            className={
-              isClockedIn
-                ? 'rounded-md bg-red-600 px-6 py-2 font-semibold text-white hover:bg-red-700'
-                : 'rounded-md bg-green-600 px-6 py-2 font-semibold text-white hover:bg-green-700'
-            }
-          >
-            {isClockedIn ? 'Clock Out' : 'Clock In'}
-          </button>
-        </div>
+        <ClockInOut onStatusChange={fetchAttendance} />
 
         <div className="rounded-lg bg-white p-6 shadow-md">
           <h2 className="mb-4 text-lg font-semibold text-gray-800">
             Recent Attendance
           </h2>
 
-          <ul>
-            {recentAttendance.map((record) => (
-              <li
-                key={record.date}
-                className="border-b py-2 text-gray-700 last:border-0"
-              >
-                {record.date} - {record.status} - {record.hours}
-              </li>
-            ))}
-          </ul>
+          {loading ? (
+            <p className="text-gray-500">Loading attendance...</p>
+          ) : recentAttendance.length === 0 ? (
+            <p className="text-gray-500">No attendance records yet.</p>
+          ) : (
+            <ul>
+              {recentAttendance.map((record) => (
+                <li
+                  key={record.id}
+                  className="flex flex-wrap items-center justify-between border-b py-3 text-gray-700 last:border-0"
+                >
+                  <div>
+                    <span className="font-medium">{record.date}</span> — {record.status}
+                    {record.hours_worked !== null && (
+                      <span className="ml-2 text-sm text-gray-500">
+                        ({record.hours_worked}h)
+                      </span>
+                    )}
+                  </div>
+                  <span
+                    className={`rounded px-2 py-0.5 text-xs font-semibold ${
+                      record.is_verified
+                        ? 'bg-green-100 text-green-700'
+                        : 'bg-yellow-100 text-yellow-700'
+                    }`}
+                  >
+                    {record.is_verified
+                      ? `GPS Verified (${record.distance_m}m)`
+                      : 'Unverified'}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       </div>
     </div>
-  )
+  );
 }
 
-export default StudentDashboard
+export default StudentDashboard;

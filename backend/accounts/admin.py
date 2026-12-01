@@ -1,13 +1,56 @@
 from django.contrib import admin
+from .models import (
+    Announcement,
+    Attendance,
+    Department,
+    LogbookEntry,
+    Placement,
+    ReportSubmission,
+    UserProfile,
+)
 
-from .models import Attendance, LogbookEntry, UserProfile
+
+@admin.register(Department)
+class DepartmentAdmin(admin.ModelAdmin):
+    list_display = ('name',)
 
 
 @admin.register(UserProfile)
 class UserProfileAdmin(admin.ModelAdmin):
-    list_display = ('user', 'role', 'supervisor')
-    list_filter = ('role',)
+    list_display = ('user', 'role', 'department', 'supervisor')
+    list_filter = ('role', 'department')
 
 
-admin.site.register(Attendance)
-admin.site.register(LogbookEntry)
+@admin.register(Placement)
+class PlacementAdmin(admin.ModelAdmin):
+    list_display = ('student', 'company_name', 'radius_m')
+
+
+@admin.register(Attendance)
+class AttendanceAdmin(admin.ModelAdmin):
+    list_display = (
+        'student',
+        'date',
+        'status',
+        'clock_in_time',
+        'clock_out_time',
+        'distance_m',
+        'is_verified',
+    )
+    list_filter = ('status', 'is_verified', 'date')
+
+
+@admin.register(LogbookEntry)
+class LogbookEntryAdmin(admin.ModelAdmin):
+    list_display = ('student', 'week_number', 'status', 'created_at')
+    list_filter = ('status',)
+
+
+@admin.register(Announcement)
+class AnnouncementAdmin(admin.ModelAdmin):
+    list_display = ('title', 'created_by', 'created_at')
+
+
+@admin.register(ReportSubmission)
+class ReportSubmissionAdmin(admin.ModelAdmin):
+    list_display = ('student', 'title', 'file', 'uploaded_at')

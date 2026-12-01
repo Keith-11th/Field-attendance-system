@@ -1,5 +1,14 @@
 from django.contrib.auth.models import User
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
+
+
+class Department(models.Model):
+    name = models.CharField(max_length=120, unique=True)
+
+    def __str__(self):
+        return self.name
+
 
 class UserProfile(models.Model):
     ROLE_CHOICES = (
@@ -7,13 +16,15 @@ class UserProfile(models.Model):
         ('lecturer', 'Lecturer'),
         ('coordinator', 'Coordinator'),
     )
-    # This links our profile directly to Django's built-in User model
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='profile')
-    
-    # This stores the specific role
     role = models.CharField(max_length=20, choices=ROLE_CHOICES, default='student')
-
-    # The lecturer responsible for this student (used when role is 'student')
+    department = models.ForeignKey(
+        Department,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='members',
+    )
     supervisor = models.ForeignKey(
         User,
         on_delete=models.SET_NULL,
@@ -22,6 +33,7 @@ class UserProfile(models.Model):
         related_name='supervised_students',
         limit_choices_to={'profile__role': 'lecturer'},
     )
+
     def __str__(self):
         return f"{self.user.username} - {self.role}"
 
@@ -35,7 +47,23 @@ class Attendance(models.Model):
     student = models.ForeignKey(User, on_delete=models.CASCADE, related_name='attendances')
     date = models.DateField(auto_now_add=True)
     status = models.CharField(max_length=10, choices=STATUS_CHOICES, default='Present')
+    clock_in_time = models.DateTimeField(null=True, blank=True)
+    clock_out_time = models.DateTimeField(null=True, blank=True)
+    clock_in_lat = models.FloatField(null=True, blank=True)
+    clock_in_lng = models.FloatField(null=True, blank=True)
+    clock_in_accuracy = models.FloatField(null=True, blank=True)
+    clock_out_lat = models.FloatField(null=True, blank=True)
+    clock_out_lng = models.FloatField(null=True, blank=True)
+    distance_m = models.FloatField(null=True, blank=True)
+    is_verified = models.BooleanField(default=False)
     remarks = models.TextField(blank=True, null=True)
+
+    @property
+    def hours_worked(self):
+        if self.clock_in_time and self.clock_out_time:
+            delta = self.clock_out_time - self.clock_in_time
+            return round(delta.total_seconds() / 3600, 2)
+        return None
 
     def __str__(self):
         return f"{self.student.username} - {self.date} [{self.status}]"
@@ -43,16 +71,57 @@ class Attendance(models.Model):
 
 class LogbookEntry(models.Model):
     STATUS_CHOICES = (
+        ('Pending Review', 'Pending Review'),
+        ('Approved', 'Approved'),
+        ('Needs Revision', 'Needs Revision'),
         ('Up to date', 'Up to date'),
         ('Missing entries', 'Missing entries'),
-        ('Pending Review', 'Pending Review'),
     )
     student = models.ForeignKey(User, on_delete=models.CASCADE, related_name='logbooks')
     week_number = models.IntegerField()
     tasks_performed = models.TextField()
     challenges = models.TextField(blank=True, null=True)
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='Pending Review')
+    supervisor_comment = models.TextField(blank=True, null=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
         return f"Week {self.week_number} - {self.student.username} ({self.status})"
+
+
+class Placement(models.Model):
+    student = models.OneToOneField(User, on_delete=models.CASCADE, related_name='placement')
+    company_name = models.CharField(max_length=150)
+    address = models.CharField(max_length=255, blank=True)
+    latitude = models.FloatField(validators=[MinValueValidator(-90), MaxValueValidator(90)])
+    longitude = models.FloatField(validators=[MinValueValidator(-180), MaxValueValidator(180)])
+    radius_m = models.PositiveIntegerField(default=150)
+
+    def __str__(self):
+        return f"{self.student.username} @ {self.company_name}"
+
+
+class Announcement(models.Model):
+    title = models.CharField(max_length=200)
+    message = models.TextField()
+    created_by = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='announcements',
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.title
+
+
+class ReportSubmission(models.Model):
+    student = models.ForeignKey(User, on_delete=models.CASCADE, related_name='reports')
+    title = models.CharField(max_length=200, blank=True)
+    file = models.FileField(upload_to='reports/%Y/%m/')
+    uploaded_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.student.username} - {self.title or self.file.name}"
