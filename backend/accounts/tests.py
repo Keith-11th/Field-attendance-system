@@ -36,14 +36,20 @@ class FieldAttendanceMVPTests(TestCase):
         self.assertEqual(res.status_code, 200)
         self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {res.data['access']}")
 
-    def test_public_registration_always_creates_student(self):
+    def test_registration_validates_role_choice(self):
         res = self.client.post(
             '/api/accounts/register/',
-            {'username': 'newstu', 'email': 'new@uni.edu', 'password': 'password123', 'role': 'coordinator'},
+            {'username': 'newlec', 'email': 'lec@uni.edu', 'password': 'password123', 'role': 'lecturer'},
         )
         self.assertEqual(res.status_code, 201)
-        user = User.objects.get(username='newstu')
-        self.assertEqual(user.profile.role, 'student')
+        user = User.objects.get(username='newlec')
+        self.assertEqual(user.profile.role, 'lecturer')
+
+        bad_res = self.client.post(
+            '/api/accounts/register/',
+            {'username': 'badrole', 'email': 'bad@uni.edu', 'password': 'password123', 'role': 'hacker'},
+        )
+        self.assertEqual(bad_res.status_code, 400)
 
     def test_geofence_clock_in_and_out(self):
         self.authenticate('stu1')
