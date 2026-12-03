@@ -1,7 +1,5 @@
 import { useState, useEffect } from 'react';
-import Navbar from './Navbar';
-import LecturerNavbar from './LecturerNavbar';
-import CoordinatorNavbar from './CoordinatorNavbar';
+import PortalLayout from './PortalLayout';
 import API from '../api';
 
 interface AnnouncementItem {
@@ -57,30 +55,33 @@ function Announcements() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-100">
-      {role === 'coordinator' ? (
-        <CoordinatorNavbar />
-      ) : role === 'lecturer' ? (
-        <LecturerNavbar />
-      ) : (
-        <Navbar />
-      )}
-
-      <div className="mx-auto max-w-4xl p-6">
-        <h1 className="mb-6 text-2xl font-bold text-gray-800">Announcements</h1>
+    <PortalLayout pageTitle="News & Announcements">
+      <div className="space-y-6">
+        <section className="rounded-2xl bg-gradient-to-r from-abyss via-ocean to-abyss p-6 text-white shadow-md">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-accent/50 bg-cyan-accent/20 px-3 py-0.5 text-xs font-semibold text-mist">
+            Notice Board
+          </span>
+          <h2 className="mt-2 text-2xl font-extrabold">News & Announcements</h2>
+          <p className="mt-1 text-sm text-mist">
+            Stay up to date with site visit schedules, deadlines, and faculty updates.
+          </p>
+        </section>
 
         {canPost && (
-          <form onSubmit={handlePost} className="mb-6 rounded-lg bg-white p-6 shadow-md">
-            <h2 className="mb-3 text-lg font-semibold text-gray-800">
-              Post New Announcement
-            </h2>
+          <form
+            onSubmit={handlePost}
+            className="rounded-2xl border border-mist bg-white p-6 shadow-sm"
+          >
+            <h3 className="mb-4 text-base font-bold text-abyss">
+              Publish New Announcement
+            </h3>
             <input
               type="text"
-              placeholder="Title"
+              placeholder="Announcement title"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               required
-              className="mb-3 w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="mb-3 w-full rounded-xl border border-mist bg-mist-light px-3.5 py-2.5 text-sm text-abyss focus:border-cyan-accent focus:bg-white focus:outline-none"
             />
             <textarea
               placeholder="Write announcement message..."
@@ -88,42 +89,49 @@ function Announcements() {
               onChange={(e) => setMessage(e.target.value)}
               rows={3}
               required
-              className="mb-3 w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="mb-4 w-full rounded-xl border border-mist bg-mist-light px-3.5 py-2.5 text-sm text-abyss focus:border-cyan-accent focus:bg-white focus:outline-none"
             />
             <button
               type="submit"
               disabled={posting}
-              className="rounded-md bg-blue-600 px-5 py-2 font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+              className="rounded-xl bg-terracotta px-5 py-2.5 text-sm font-bold text-white transition hover:bg-terracotta/90 disabled:opacity-50"
             >
-              {posting ? 'Posting...' : 'Publish Announcement'}
+              {posting ? 'Publishing...' : 'Publish Announcement'}
             </button>
           </form>
         )}
 
         {loading ? (
-          <p className="text-gray-500">Loading announcements...</p>
+          <p className="text-sm text-ocean/65">Loading announcements...</p>
         ) : announcements.length === 0 ? (
-          <div className="rounded-lg bg-white p-6 text-gray-500 shadow-md">
+          <div className="rounded-2xl border border-dashed border-mist bg-white p-8 text-center text-sm text-ocean/65">
             No announcements yet.
           </div>
         ) : (
-          <div className="flex flex-col gap-4">
+          <div className="space-y-4">
             {announcements.map((item) => (
-              <div key={item.id} className="rounded-lg bg-white p-6 shadow-md">
-                <div className="mb-2 flex items-center justify-between">
-                  <h2 className="text-lg font-semibold text-gray-800">{item.title}</h2>
-                  <span className="text-sm text-gray-400">
+              <div
+                key={item.id}
+                className="rounded-2xl border border-mist bg-white p-6 shadow-sm"
+              >
+                <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="text-base font-bold text-abyss">{item.title}</h3>
+                  <span className="rounded-full bg-mist-light px-2.5 py-0.5 text-xs font-semibold text-terracotta">
                     {new Date(item.created_at).toLocaleDateString()}
                   </span>
                 </div>
-                <p className="mb-2 whitespace-pre-line text-gray-600">{item.message}</p>
-                <p className="text-xs text-gray-400">Posted by {item.created_by_name}</p>
+                <p className="mb-3 whitespace-pre-line text-sm text-ocean">
+                  {item.message}
+                </p>
+                <p className="text-xs text-mist/80">
+                  Posted by <strong className="text-abyss">{item.created_by_name}</strong>
+                </p>
               </div>
             ))}
           </div>
         )}
       </div>
-    </div>
+    </PortalLayout>
   );
 }
 

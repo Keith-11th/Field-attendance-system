@@ -131,14 +131,14 @@ function Login() {
   return (
     <div className="flex min-h-screen bg-white">
       {/* Left Brand Panel — Royal Blue + White + Amber Gold Accent */}
-      <div className="relative hidden w-1/2 flex-col justify-between overflow-hidden bg-gradient-to-br from-blue-950 via-blue-900 to-blue-800 p-12 text-white lg:flex">
+      <div className="relative hidden w-1/2 flex-col justify-between overflow-hidden bg-gradient-to-br from-abyss via-ocean to-abyss p-12 text-white lg:flex">
         {/* Subtle decorative glow accents */}
-        <div className="pointer-events-none absolute -top-24 -left-24 h-80 w-80 rounded-full bg-blue-500/25 blur-3xl" />
-        <div className="pointer-events-none absolute -right-20 bottom-12 h-72 w-72 rounded-full bg-amber-400/15 blur-3xl" />
+        <div className="pointer-events-none absolute -top-24 -left-24 h-80 w-80 rounded-full bg-cyan-accent/20 blur-3xl" />
+        <div className="pointer-events-none absolute -right-20 bottom-12 h-72 w-72 rounded-full bg-cyan-accent/20 blur-3xl" />
 
         {/* Brand header */}
         <div className="relative z-10 flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-400 text-blue-950 shadow-lg shadow-amber-400/25">
+          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-terracotta text-white shadow-lg shadow-terracotta/30">
             <svg
               className="h-6 w-6"
               fill="none"
@@ -160,7 +160,7 @@ function Login() {
           </div>
           <div>
             <p className="text-lg font-bold tracking-tight text-white">FieldTrack</p>
-            <p className="text-xs text-blue-200">
+            <p className="text-xs text-mist">
               University Internship & Attachment Portal
             </p>
           </div>
@@ -168,56 +168,56 @@ function Login() {
 
         {/* Dynamic Role Highlight */}
         <div className="relative z-10 my-auto max-w-lg">
-          <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-amber-400/40 bg-amber-400/15 px-3.5 py-1 text-xs font-semibold text-amber-300">
-            <span className="h-2 w-2 rounded-full bg-amber-400" />
+          <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-cyan-accent/50 bg-cyan-accent/20 px-3.5 py-1 text-xs font-semibold text-mist">
+            <span className="h-2 w-2 rounded-full bg-terracotta" />
             {activeRole.label} Portal
           </span>
           <h2 className="mb-4 text-4xl font-extrabold leading-tight tracking-tight text-white">
             {activeRole.tagline}
           </h2>
-          <p className="mb-8 text-base leading-relaxed text-blue-100/90">
+          <p className="mb-8 text-base leading-relaxed text-mist">
             {activeRole.description}
           </p>
 
           {/* Feature Highlights */}
           <div className="grid gap-3">
             <div className="flex items-start gap-3 rounded-xl border border-white/15 bg-white/10 p-3.5 backdrop-blur-sm">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-400/20 text-amber-300">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-cyan-accent/20 text-mist">
                 <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
               </div>
               <div>
                 <p className="text-sm font-semibold text-white">GPS Geofence Verification</p>
-                <p className="text-xs text-blue-100/80">
+                <p className="text-xs text-mist">
                   Server-side Haversine validation confirms on-site presence within workplace radius.
                 </p>
               </div>
             </div>
 
             <div className="flex items-start gap-3 rounded-xl border border-white/15 bg-white/10 p-3.5 backdrop-blur-sm">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-400/20 text-amber-300">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-cyan-accent/20 text-mist">
                 <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
                 </svg>
               </div>
               <div>
                 <p className="text-sm font-semibold text-white">Digital Weekly Logbooks</p>
-                <p className="text-xs text-blue-100/80">
+                <p className="text-xs text-mist">
                   Submit tasks, track supervisor approvals, and keep every report organized.
                 </p>
               </div>
             </div>
 
             <div className="flex items-start gap-3 rounded-xl border border-white/15 bg-white/10 p-3.5 backdrop-blur-sm">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-400/20 text-amber-300">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-cyan-accent/20 text-mist">
                 <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
                 </svg>
               </div>
               <div>
                 <p className="text-sm font-semibold text-white">Role-Based Supervision</p>
-                <p className="text-xs text-blue-100/80">
+                <p className="text-xs text-mist">
                   Dedicated workspaces for Students, Lecturers, and Faculty Coordinators.
                 </p>
               </div>
@@ -226,39 +226,39 @@ function Login() {
         </div>
 
         {/* Footer */}
-        <div className="relative z-10 flex items-center gap-2 text-xs text-blue-200/80">
-          <span className="h-1.5 w-6 rounded-full bg-amber-400" />
+        <div className="relative z-10 flex items-center gap-2 text-xs text-mist">
+          <span className="h-1.5 w-6 rounded-full bg-terracotta" />
           <span>Field Attendance & Internship Management System</span>
         </div>
       </div>
 
       {/* Right Interactive Auth Panel — Crisp White + Blue + Amber Gold */}
-      <div className="flex w-full items-center justify-center bg-blue-50/40 px-6 py-10 lg:w-1/2">
+      <div className="flex w-full items-center justify-center bg-mist-light px-6 py-10 lg:w-1/2">
         <div className="w-full max-w-md">
           {/* Mobile Brand Header */}
           <div className="mb-8 flex items-center justify-center gap-3 lg:hidden">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-800 text-amber-400 shadow">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-abyss text-amber-400 shadow">
               <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                 <path strokeLinecap="round" strokeLinejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
               </svg>
             </div>
-            <span className="text-xl font-bold text-blue-950">FieldTrack</span>
+            <span className="text-xl font-bold text-abyss">FieldTrack</span>
           </div>
 
           <form
             onSubmit={handleSubmit}
-            className="overflow-hidden rounded-2xl border border-blue-100 bg-white shadow-xl shadow-blue-900/5"
+            className="overflow-hidden rounded-2xl border border-mist bg-white shadow-xl shadow-abyss/5"
           >
             {/* Subtle top gold-to-blue accent bar */}
-            <div className="h-1.5 w-full bg-gradient-to-r from-blue-800 via-blue-600 to-amber-400" />
+            <div className="h-1.5 w-full bg-gradient-to-r from-abyss via-cyan-accent to-terracotta" />
 
             <div className="p-8">
               <div className="mb-6">
-                <h1 className="text-2xl font-bold tracking-tight text-blue-950">
+                <h1 className="text-2xl font-bold tracking-tight text-abyss">
                   {isRegisterMode ? 'Create your account' : 'Welcome back'}
                 </h1>
-                <p className="mt-1 text-sm text-blue-900/60">
+                <p className="mt-1 text-sm text-ocean/65">
                   {isRegisterMode
                     ? 'Choose your role below and fill in your details'
                     : 'Choose your role and enter your credentials to continue'}
@@ -267,7 +267,7 @@ function Login() {
 
               {/* Visual Role Selector Cards */}
               <div className="mb-6">
-                <label className="mb-2 block text-xs font-semibold uppercase tracking-wider text-blue-900/60">
+                <label className="mb-2 block text-xs font-semibold uppercase tracking-wider text-ocean/65">
                   I am a
                 </label>
                 <div className="grid grid-cols-3 gap-2.5">
@@ -283,11 +283,11 @@ function Login() {
                         }}
                         className={`flex flex-col items-center gap-1.5 rounded-xl border p-3 text-center transition-all ${
                           isActive
-                            ? 'border-blue-700 bg-blue-50 text-blue-800 ring-2 ring-amber-400/50'
-                            : 'border-blue-100 bg-white text-blue-900/60 hover:border-blue-300 hover:bg-blue-50/40'
+                            ? 'border-cyan-accent bg-mist-light text-ocean ring-2 ring-cyan-accent/35'
+                            : 'border-mist bg-white text-ocean/65 hover:border-cyan-accent/60 hover:bg-mist-light'
                         }`}
                       >
-                        <span className={isActive ? 'text-amber-500' : 'text-blue-400'}>
+                        <span className={isActive ? 'text-cyan-accent' : 'text-cyan-accent'}>
                           {option.value === 'student' && (
                             <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                               <path strokeLinecap="round" strokeLinejoin="round" d="M12 14l9-5-9-5-9 5 9 5z" />
@@ -313,8 +313,8 @@ function Login() {
               </div>
 
               {error && (
-                <div className="mb-4 flex items-start gap-2 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
-                  <svg className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <div className="mb-4 flex items-start gap-2 rounded-xl border border-terracotta/50 bg-mist-light p-3 text-sm text-terracotta">
+                  <svg className="mt-0.5 h-4 w-4 shrink-0 text-cyan-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
                   <span>{error}</span>
@@ -322,8 +322,8 @@ function Login() {
               )}
 
               {success && (
-                <div className="mb-4 flex items-start gap-2 rounded-xl border border-blue-200 bg-blue-50 p-3 text-sm text-blue-900">
-                  <svg className="mt-0.5 h-4 w-4 shrink-0 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <div className="mb-4 flex items-start gap-2 rounded-xl border border-mist bg-mist-light p-3 text-sm text-abyss">
+                  <svg className="mt-0.5 h-4 w-4 shrink-0 text-terracotta" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
                   <span>{success}</span>
@@ -332,11 +332,11 @@ function Login() {
 
               {/* Username */}
               <div className="mb-4">
-                <label className="mb-1.5 block text-xs font-semibold text-blue-950">
+                <label className="mb-1.5 block text-xs font-semibold text-abyss">
                   Username
                 </label>
                 <div className="relative">
-                  <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-blue-400">
+                  <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-cyan-accent">
                     <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                       <path strokeLinecap="round" strokeLinejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                     </svg>
@@ -347,7 +347,7 @@ function Login() {
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
                     required
-                    className="w-full rounded-xl border border-blue-100 bg-blue-50/30 py-2.5 pr-4 pl-10 text-sm text-blue-950 placeholder-blue-900/35 transition focus:border-blue-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+                    className="w-full rounded-xl border border-mist bg-mist-light py-2.5 pr-4 pl-10 text-sm text-abyss placeholder-ocean/40 transition focus:border-cyan-accent focus:bg-white focus:outline-none focus:ring-2 focus:ring-cyan-accent/25"
                   />
                 </div>
               </div>
@@ -355,11 +355,11 @@ function Login() {
               {/* Email (Register mode only) */}
               {isRegisterMode && (
                 <div className="mb-4">
-                  <label className="mb-1.5 block text-xs font-semibold text-blue-950">
+                  <label className="mb-1.5 block text-xs font-semibold text-abyss">
                     University Email
                   </label>
                   <div className="relative">
-                    <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-blue-400">
+                    <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-cyan-accent">
                       <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                         <path strokeLinecap="round" strokeLinejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                       </svg>
@@ -370,7 +370,7 @@ function Login() {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       required
-                      className="w-full rounded-xl border border-blue-100 bg-blue-50/30 py-2.5 pr-4 pl-10 text-sm text-blue-950 placeholder-blue-900/35 transition focus:border-blue-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+                      className="w-full rounded-xl border border-mist bg-mist-light py-2.5 pr-4 pl-10 text-sm text-abyss placeholder-ocean/40 transition focus:border-cyan-accent focus:bg-white focus:outline-none focus:ring-2 focus:ring-cyan-accent/25"
                     />
                   </div>
                 </div>
@@ -378,11 +378,11 @@ function Login() {
 
               {/* Password with Show/Hide Toggle */}
               <div className="mb-6">
-                <label className="mb-1.5 block text-xs font-semibold text-blue-950">
+                <label className="mb-1.5 block text-xs font-semibold text-abyss">
                   Password
                 </label>
                 <div className="relative">
-                  <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-blue-400">
+                  <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-cyan-accent">
                     <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                       <path strokeLinecap="round" strokeLinejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                     </svg>
@@ -393,13 +393,13 @@ function Login() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     required
-                    className="w-full rounded-xl border border-blue-100 bg-blue-50/30 py-2.5 pr-11 pl-10 text-sm text-blue-950 placeholder-blue-900/35 transition focus:border-blue-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+                    className="w-full rounded-xl border border-mist bg-mist-light py-2.5 pr-11 pl-10 text-sm text-abyss placeholder-ocean/40 transition focus:border-cyan-accent focus:bg-white focus:outline-none focus:ring-2 focus:ring-cyan-accent/25"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
-                    className="absolute inset-y-0 right-0 flex items-center pr-3.5 text-blue-400 hover:text-blue-700"
+                    className="absolute inset-y-0 right-0 flex items-center pr-3.5 text-cyan-accent hover:text-terracotta"
                   >
                     {showPassword ? (
                       <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -419,7 +419,7 @@ function Login() {
               <button
                 type="submit"
                 disabled={loading}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-700 py-2.5 text-sm font-semibold text-white shadow-md shadow-blue-700/25 transition hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-60"
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-ocean py-2.5 text-sm font-semibold text-white shadow-md shadow-abyss/25 transition hover:bg-abyss disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {loading && (
                   <svg className="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none">
@@ -435,7 +435,7 @@ function Login() {
               </button>
 
               {/* Switch Mode */}
-              <div className="mt-6 border-t border-blue-100 pt-5 text-center">
+              <div className="mt-6 border-t border-mist pt-5 text-center">
                 <button
                   type="button"
                   onClick={() => {
@@ -443,7 +443,7 @@ function Login() {
                     setError('');
                     setSuccess('');
                   }}
-                  className="text-sm font-semibold text-blue-700 hover:text-amber-600 hover:underline"
+                  className="text-sm font-semibold text-terracotta hover:text-cyan-accent hover:underline"
                 >
                   {isRegisterMode
                     ? 'Already have an account? Sign in'

@@ -1,6 +1,27 @@
-import { useState, useEffect, useCallback } from 'react';
-import CoordinatorNavbar from './CoordinatorNavbar';
+import { useState, useEffect, useCallback, useMemo } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import PortalLayout from './PortalLayout';
 import API from '../api';
+
+interface CoordinatorProfile {
+  username: string;
+  email: string;
+  role: string;
+  full_name: string;
+  staff_id: string;
+  academic_title: string;
+  office_location: string;
+  phone_number: string;
+  department_name: string | null;
+}
+
+interface AnnouncementItem {
+  id: number;
+  title: string;
+  message: string;
+  created_by_name: string;
+  created_at: string;
+}
 
 interface OverviewResponse {
   stats: {
@@ -13,200 +34,863 @@ interface OverviewResponse {
   students: {
     id: number;
     username: string;
+    full_name: string;
+    student_id_number: string;
+    major: string;
+    year_of_study: number | null;
+    semester: string;
     email: string;
     department: string | null;
+    placement_company: string | null;
     supervisor_id: number | null;
     supervisor_name: string | null;
   }[];
-  lecturers: { id: number; username: string; email: string; department: string | null }[];
+  lecturers: {
+    id: number;
+    username: string;
+    full_name: string;
+    email: string;
+    department: string | null;
+  }[];
+  recent_announcements: AnnouncementItem[];
 }
 
-function CoordinatorDashboard() {
-  const [data, setData] = useState<OverviewResponse | null>(null);
-  const [newDeptName, setNewDeptName] = useState('');
-  const [message, setMessage] = useState('');
-  const [loading, setLoading] = useState(true);
+type AssignmentFilter = 'all' | 'unassigned' | 'assigned';
 
-  const fetchOverview = useCallback(async () => {
+function CoordinatorDashboard() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const activeSection = searchParams.get('section') || 'overview';
+
+  const [profile, setProfile] = useState<CoordinatorProfile | null>(null);
+  const [data, setData] = useState<OverviewResponse | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [feedback, setFeedback] = useState('');
+
+  // Department form
+  const [newDeptName, setNewDeptName] = useState('');
+
+  // Search & Filter for students
+  const [searchQuery, setSearchQuery] = useState('');
+  const [assignFilter, setAssignFilter] = useState<AssignmentFilter>('all');
+
+  // Coordinator Biodata edit
+  const [editingBio, setEditingBio] = useState(false);
+  const [savingBio, setSavingBio] = useState(false);
+  const [bioForm, setBioForm] = useState({
+    full_name: '',
+    staff_id: '',
+    academic_title: '',
+    office_location: '',
+    phone_number: '',
+  });
+
+  // News / Announcement Notification Banner & Composer
+  const [showAllNews, setShowAllNews] = useState(false);
+  const [dismissedNewsId, setDismissedNewsId] = useState<number | null>(null);
+  const [showNewsComposer, setShowNewsComposer] = useState(false);
+  const [newsTitle, setNewsTitle] = useState('');
+  const [newsMessage, setNewsMessage] = useState('');
+  const [postingNews, setPostingNews] = useState(false);
+
+  const fetchAll = useCallback(async () => {
     try {
-      const response = await API.get<OverviewResponse>('coordinator/overview/');
-      setData(response.data);
+      const [profileRes, overviewRes] = await Promise.all([
+        API.get<CoordinatorProfile>('me/'),
+        API.get<OverviewResponse>('coordinator/overview/'),
+      ]);
+      setProfile(profileRes.data);
+      setBioForm({
+        full_name: profileRes.data.full_name || '',
+        staff_id: profileRes.data.staff_id || '',
+        academic_title: profileRes.data.academic_title || '',
+        office_location: profileRes.data.office_location || '',
+        phone_number: profileRes.data.phone_number || '',
+      });
+      setData(overviewRes.data);
     } catch (err) {
       console.error('Error fetching coordinator overview:', err);
-      setMessage('Could not load coordinator overview.');
+      setFeedback('Could not load coordinator overview.');
     } finally {
       setLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    fetchOverview();
-  }, [fetchOverview]);
+    fetchAll();
+  }, [fetchAll]);
+
+  async function handleSaveBiodata(e: React.FormEvent) {
+    e.preventDefault();
+    setSavingBio(true);
+    setFeedback('');
+    try {
+      const response = await API.patch<CoordinatorProfile>('me/', {
+        full_name: bioForm.full_name.trim(),
+        staff_id: bioForm.staff_id.trim(),
+        academic_title: bioForm.academic_title.trim(),
+        office_location: bioForm.office_location.trim(),
+        phone_number: bioForm.phone_number.trim(),
+      });
+      setProfile(response.data);
+      setEditingBio(false);
+      setFeedback('Coordinator biodata updated.');
+    } catch (err) {
+      console.error('Error updating coordinator biodata:', err);
+      setFeedback('Failed to update coordinator biodata.');
+    } finally {
+      setSavingBio(false);
+    }
+  }
 
   async function handleAssignSupervisor(studentId: number, supervisorId: string) {
-    setMessage('');
+    setFeedback('');
     try {
       await API.post('coordinator/assign-supervisor/', {
         student_id: studentId,
         supervisor_id: supervisorId ? Number(supervisorId) : null,
       });
-      setMessage('Supervisor assignment updated.');
-      fetchOverview();
+      setFeedback('Supervisor assignment updated.');
+      fetchAll();
     } catch (err) {
       console.error('Error assigning supervisor:', err);
-      setMessage('Failed to update supervisor.');
+      setFeedback('Failed to update supervisor.');
     }
   }
 
   async function handleCreateDepartment(e: React.FormEvent) {
     e.preventDefault();
     if (!newDeptName.trim()) return;
-    setMessage('');
+    setFeedback('');
     try {
       await API.post('coordinator/departments/', { name: newDeptName.trim() });
       setNewDeptName('');
-      setMessage('Department created.');
-      fetchOverview();
+      setFeedback('Department created.');
+      fetchAll();
     } catch (err) {
       console.error('Error creating department:', err);
-      setMessage('Could not create department (it may already exist).');
+      setFeedback('Could not create department (it may already exist).');
     }
   }
 
-  const statCards = data
-    ? [
-        { label: 'Total Students', value: data.stats.total_students },
-        { label: 'Total Supervisors', value: data.stats.total_supervisors },
-        { label: 'Active Placements', value: data.stats.active_placements },
-        { label: 'Pending Logbooks', value: data.stats.pending_logbooks },
-      ]
-    : [];
+  async function handlePublishNews(e: React.FormEvent) {
+    e.preventDefault();
+    if (!newsTitle.trim() || !newsMessage.trim()) return;
+    setPostingNews(true);
+    setFeedback('');
+    try {
+      await API.post('announcements/', {
+        title: newsTitle.trim(),
+        message: newsMessage.trim(),
+      });
+      setNewsTitle('');
+      setNewsMessage('');
+      setShowNewsComposer(false);
+      setDismissedNewsId(null);
+      setFeedback('News / announcement published! Notification updated.');
+      fetchAll();
+    } catch (err) {
+      console.error('Error publishing announcement:', err);
+      setFeedback('Failed to publish announcement.');
+    } finally {
+      setPostingNews(false);
+    }
+  }
+
+  const filteredStudents = useMemo(() => {
+    if (!data) return [];
+    const q = searchQuery.trim().toLowerCase();
+    return data.students.filter((s) => {
+      const matchesQuery =
+        !q ||
+        s.full_name.toLowerCase().includes(q) ||
+        s.username.toLowerCase().includes(q) ||
+        (s.student_id_number || '').toLowerCase().includes(q) ||
+        (s.major || '').toLowerCase().includes(q) ||
+        (s.placement_company || '').toLowerCase().includes(q);
+
+      if (!matchesQuery) return false;
+      if (assignFilter === 'unassigned') return !s.supervisor_id;
+      if (assignFilter === 'assigned') return Boolean(s.supervisor_id);
+      return true;
+    });
+  }, [data, searchQuery, assignFilter]);
+
+  function handleExportCSV() {
+    const headers = [
+      'Student Name',
+      'Reg No',
+      'Course / Major',
+      'Year',
+      'Semester',
+      'Department',
+      'Place of Internship',
+      'Assigned Supervisor',
+    ];
+
+    const rows = filteredStudents.map((s) => [
+      s.full_name,
+      s.student_id_number || '',
+      s.major || '',
+      s.year_of_study ? `Year ${s.year_of_study}` : '',
+      s.semester || '',
+      s.department || '',
+      s.placement_company || 'Unassigned',
+      s.supervisor_name || 'Unassigned',
+    ]);
+
+    const csv = [headers, ...rows]
+      .map((row) => row.map((c) => `"${c.replace(/"/g, '""')}"`).join(','))
+      .join('\n');
+
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `coordinator-students-${new Date().toISOString().slice(0, 10)}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
+  const latestNews = data?.recent_announcements?.[0] ?? null;
+  const showNotificationBanner = latestNews && dismissedNewsId !== latestNews.id;
+
+  const displayName =
+    profile?.full_name || profile?.username || localStorage.getItem('username') || 'Coordinator';
+  const initials = displayName
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0].toUpperCase())
+    .join('');
+
+  const pageTitles: Record<string, string> = {
+    overview: 'Coordinator Overview',
+    profile: 'My Biodata',
+    departments: 'Departments',
+    students: 'Students & Supervisor Assignment',
+  };
 
   return (
-    <div className="min-h-screen bg-gray-100">
-      <CoordinatorNavbar />
+    <PortalLayout pageTitle={pageTitles[activeSection] || 'Coordinator Overview'}>
+      <div className="space-y-6">
+        {/* Live News / Announcement Notification Banner (always visible when news exists on overview) */}
+        {activeSection === 'overview' && showNotificationBanner && (
+          <section className="overflow-hidden rounded-2xl border border-terracotta/50 bg-white shadow-sm">
+            <div className="flex flex-wrap items-start justify-between gap-4 bg-mist/30 px-5 py-4">
+              <div className="flex items-start gap-3">
+                <div className="relative mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-terracotta text-white shadow-sm">
+                  <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                  </svg>
+                  <span className="absolute -top-1 -right-1 h-2.5 w-2.5 rounded-full bg-ocean ring-2 ring-white" />
+                </div>
+                <div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="rounded-full bg-abyss px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-mist">
+                      Latest Announcement
+                    </span>
+                    <span className="text-xs text-ocean/65">
+                      {new Date(latestNews.created_at).toLocaleDateString()} • by{' '}
+                      {latestNews.created_by_name}
+                    </span>
+                  </div>
+                  <h2 className="mt-1 text-sm font-bold text-abyss">
+                    {latestNews.title}
+                  </h2>
+                  <p className="mt-0.5 text-xs text-ocean">
+                    {latestNews.message}
+                  </p>
+                </div>
+              </div>
 
-      <div className="p-6">
-        <h1 className="mb-6 text-2xl font-bold text-gray-800">
-          Coordinator Overview
-        </h1>
+              <div className="flex items-center gap-2">
+                {data && data.recent_announcements.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={() => setShowAllNews(!showAllNews)}
+                    className="rounded-lg border border-mist bg-white px-3 py-1.5 text-xs font-semibold text-ocean hover:bg-mist-light"
+                  >
+                    {showAllNews
+                      ? 'Hide Earlier'
+                      : `All News (${data.recent_announcements.length})`}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setShowNewsComposer(!showNewsComposer)}
+                  className="rounded-lg bg-ocean px-3 py-1.5 text-xs font-semibold text-white hover:bg-abyss"
+                >
+                  + Post News
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDismissedNewsId(latestNews.id)}
+                  aria-label="Dismiss notification"
+                  className="rounded-lg px-2 py-1.5 text-xs font-bold text-mist/80 hover:bg-mist/50 hover:text-abyss"
+                >
+                  ✕
+                </button>
+              </div>
+            </div>
 
-        {message && (
-          <div className="mb-4 rounded bg-blue-50 p-3 text-sm text-blue-700">
-            {message}
+            {showAllNews && data && data.recent_announcements.length > 1 && (
+              <div className="divide-y divide-mist/50 border-t border-mist bg-white px-5 py-3">
+                {data.recent_announcements.slice(1).map((item) => (
+                  <div key={item.id} className="py-2.5">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-bold text-abyss">{item.title}</span>
+                      <span className="text-mist/80">
+                        {new Date(item.created_at).toLocaleDateString()}
+                      </span>
+                    </div>
+                    <p className="mt-0.5 text-xs text-ocean/80">{item.message}</p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+        )}
+
+        {showNewsComposer && (
+          <form
+            onSubmit={handlePublishNews}
+            className="rounded-2xl border border-mist bg-white p-5 shadow-sm"
+          >
+            <div className="mb-3 flex items-center justify-between">
+              <h2 className="text-sm font-bold text-abyss">
+                Broadcast News / Announcement
+              </h2>
+              <button
+                type="button"
+                onClick={() => setShowNewsComposer(false)}
+                className="text-xs font-semibold text-terracotta hover:underline"
+              >
+                Close
+              </button>
+            </div>
+            <div className="space-y-3">
+              <input
+                type="text"
+                placeholder="Headline (e.g., Final Assessment Schedule Released)"
+                value={newsTitle}
+                onChange={(e) => setNewsTitle(e.target.value)}
+                required
+                className="w-full rounded-xl border border-mist bg-mist-light px-3.5 py-2 text-sm text-abyss focus:border-cyan-accent focus:bg-white focus:outline-none"
+              />
+              <textarea
+                placeholder="Write the announcement details..."
+                value={newsMessage}
+                onChange={(e) => setNewsMessage(e.target.value)}
+                rows={2}
+                required
+                className="w-full rounded-xl border border-mist bg-mist-light px-3.5 py-2 text-sm text-abyss focus:border-cyan-accent focus:bg-white focus:outline-none"
+              />
+              <div className="flex justify-end">
+                <button
+                  type="submit"
+                  disabled={postingNews}
+                  className="rounded-xl bg-terracotta px-5 py-2 text-xs font-bold text-white transition hover:bg-terracotta/90 disabled:opacity-50"
+                >
+                  {postingNews ? 'Publishing...' : 'Publish Announcement'}
+                </button>
+              </div>
+            </div>
+          </form>
+        )}
+
+        {feedback && (
+          <div className="rounded-xl border border-mist bg-mist-light px-4 py-3 text-sm font-medium text-abyss">
+            {feedback}
           </div>
         )}
 
         {loading || !data ? (
-          <p className="text-gray-500">Loading coordinator dashboard...</p>
+          <p className="text-sm text-ocean/65">Loading coordinator dashboard...</p>
         ) : (
           <>
-            <div className="mb-6 grid grid-cols-2 gap-4 md:grid-cols-4">
-              {statCards.map((stat) => (
-                <div key={stat.label} className="rounded-lg bg-white p-6 shadow-md">
-                  <p className="text-3xl font-bold text-blue-600">{stat.value}</p>
-                  <p className="text-sm text-gray-500">{stat.label}</p>
-                </div>
-              ))}
-            </div>
+            {/* SECTION 1: CLEAN OVERVIEW & QUICK ACCESS */}
+            {activeSection === 'overview' && (
+              <>
+                <section className="rounded-2xl bg-gradient-to-r from-abyss via-ocean to-abyss p-6 text-white shadow-md">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-accent/50 bg-cyan-accent/20 px-3 py-0.5 text-xs font-semibold text-mist">
+                    {profile?.department_name || 'Faculty Administration'}
+                  </span>
+                  <h2 className="mt-2 text-2xl font-extrabold">{displayName}</h2>
+                  <p className="mt-1 text-sm text-mist">
+                    {profile?.academic_title || 'Faculty Internship Coordinator'} — use the simple cards below or the left dropdown menu to jump straight to any task.
+                  </p>
+                </section>
 
-            <div className="mb-6 rounded-lg bg-white p-6 shadow-md">
-              <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-                <h2 className="text-lg font-semibold text-gray-800">Departments</h2>
-                <form onSubmit={handleCreateDepartment} className="flex gap-2">
-                  <input
-                    type="text"
-                    placeholder="New department name..."
-                    value={newDeptName}
-                    onChange={(e) => setNewDeptName(e.target.value)}
-                    className="rounded-md border border-gray-300 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  />
-                  <button
-                    type="submit"
-                    className="rounded-md bg-blue-600 px-4 py-1.5 text-sm font-semibold text-white hover:bg-blue-700"
+                <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+                  <div className="rounded-2xl border border-mist bg-white p-5 shadow-sm">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-ocean/65">
+                      Total Students
+                    </p>
+                    <p className="mt-2 text-3xl font-extrabold text-abyss">
+                      {data.stats.total_students}
+                    </p>
+                  </div>
+
+                  <div className="rounded-2xl border border-mist bg-white p-5 shadow-sm">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-ocean/65">
+                      Total Supervisors
+                    </p>
+                    <p className="mt-2 text-3xl font-extrabold text-terracotta">
+                      {data.stats.total_supervisors}
+                    </p>
+                  </div>
+
+                  <div className="rounded-2xl border border-mist bg-white p-5 shadow-sm">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-ocean/65">
+                      Active Placements
+                    </p>
+                    <p className="mt-2 text-3xl font-extrabold text-abyss">
+                      {data.stats.active_placements}
+                    </p>
+                  </div>
+
+                  <div
+                    className={`rounded-2xl border p-5 shadow-sm ${
+                      data.stats.pending_logbooks > 0
+                        ? 'border-terracotta/50 bg-mist/35'
+                        : 'border-mist bg-white'
+                    }`}
                   >
-                    Add
+                    <p className="text-xs font-semibold uppercase tracking-wider text-terracotta">
+                      Pending Logbooks
+                    </p>
+                    <p className="mt-2 text-3xl font-extrabold text-abyss">
+                      {data.stats.pending_logbooks}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Big, Simple Quick-Access Cards */}
+                <section className="grid gap-4 sm:grid-cols-2">
+                  <button
+                    type="button"
+                    onClick={() => setSearchParams({ section: 'profile' })}
+                    className="rounded-2xl border border-mist bg-white p-6 text-left shadow-sm transition hover:border-terracotta hover:shadow-md"
+                  >
+                    <span className="inline-block rounded-lg bg-mist-light px-2.5 py-1 text-xs font-bold text-terracotta">
+                      My Profile
+                    </span>
+                    <h3 className="mt-3 text-lg font-bold text-abyss">
+                      My Biodata & Details
+                    </h3>
+                    <p className="mt-1 text-sm text-ocean/80">
+                      View or edit your personal information, Staff ID, office, and contact details.
+                    </p>
                   </button>
-                </form>
-              </div>
 
-              {data.departments.length === 0 ? (
-                <p className="text-gray-500">No departments yet. Add one above.</p>
-              ) : (
-                <table className="w-full text-left">
-                  <thead>
-                    <tr className="border-b text-gray-500">
-                      <th className="pb-2">Department</th>
-                      <th className="pb-2">Students</th>
-                      <th className="pb-2">Supervisors</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {data.departments.map((dept) => (
-                      <tr key={dept.id} className="border-b last:border-0">
-                        <td className="py-2">{dept.name}</td>
-                        <td className="py-2">{dept.students}</td>
-                        <td className="py-2">{dept.supervisors}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              )}
-            </div>
+                  <button
+                    type="button"
+                    onClick={() => setSearchParams({ section: 'departments' })}
+                    className="rounded-2xl border border-mist bg-white p-6 text-left shadow-sm transition hover:border-terracotta hover:shadow-md"
+                  >
+                    <span className="inline-block rounded-lg bg-mist-light px-2.5 py-1 text-xs font-bold text-terracotta">
+                      {data.departments.length} Departments
+                    </span>
+                    <h3 className="mt-3 text-lg font-bold text-abyss">
+                      Manage Departments
+                    </h3>
+                    <p className="mt-1 text-sm text-ocean/80">
+                      See student & supervisor counts per department and add new departments.
+                    </p>
+                  </button>
 
-            <div className="rounded-lg bg-white p-6 shadow-md">
-              <h2 className="mb-4 text-lg font-semibold text-gray-800">
-                Assign Supervisors to Students
-              </h2>
+                  <button
+                    type="button"
+                    onClick={() => setSearchParams({ section: 'students' })}
+                    className="rounded-2xl border border-mist bg-white p-6 text-left shadow-sm transition hover:border-terracotta hover:shadow-md"
+                  >
+                    <span className="inline-block rounded-lg bg-mist/50 px-2.5 py-1 text-xs font-bold text-ocean">
+                      {data.students.filter((s) => !s.supervisor_id).length} Unassigned
+                    </span>
+                    <h3 className="mt-3 text-lg font-bold text-abyss">
+                      Students & Supervisor Assignment
+                    </h3>
+                    <p className="mt-1 text-sm text-ocean/80">
+                      Search students by course or name, assign lecturers, and export CSV lists.
+                    </p>
+                  </button>
 
-              {data.students.length === 0 ? (
-                <p className="text-gray-500">No students registered yet.</p>
-              ) : (
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left">
+                  <button
+                    type="button"
+                    onClick={() => setShowNewsComposer(true)}
+                    className="rounded-2xl border border-mist bg-white p-6 text-left shadow-sm transition hover:border-terracotta hover:shadow-md"
+                  >
+                    <span className="inline-block rounded-lg bg-mist/50 px-2.5 py-1 text-xs font-bold text-ocean">
+                      Announcements
+                    </span>
+                    <h3 className="mt-3 text-lg font-bold text-abyss">
+                      Post News or Notice
+                    </h3>
+                    <p className="mt-1 text-sm text-ocean/80">
+                      Publish an update that immediately notifies users on the dashboard.
+                    </p>
+                  </button>
+                </section>
+              </>
+            )}
+
+            {/* SECTION 2: DEDICATED COORDINATOR BIODATA */}
+            {activeSection === 'profile' && (
+              <section className="overflow-hidden rounded-2xl border border-mist bg-white shadow-sm">
+                <div className="bg-gradient-to-r from-abyss to-ocean px-6 py-6 text-white">
+                  <div className="flex flex-wrap items-center justify-between gap-4">
+                    <div className="flex items-center gap-4">
+                      <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-terracotta text-lg font-extrabold text-abyss shadow">
+                        {initials || 'CO'}
+                      </div>
+                      <div>
+                        <h2 className="text-xl font-extrabold text-white">{displayName}</h2>
+                        <p className="text-sm text-mist">
+                          {profile?.academic_title || 'Faculty Internship Coordinator'}
+                        </p>
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => setEditingBio(!editingBio)}
+                      className="rounded-xl bg-terracotta px-4 py-2 text-xs font-bold text-white transition hover:bg-terracotta/90"
+                    >
+                      {editingBio ? 'Cancel Editing' : 'Edit My Biodata'}
+                    </button>
+                  </div>
+                </div>
+
+                <div className="p-6">
+                  {editingBio ? (
+                    <form onSubmit={handleSaveBiodata} className="grid gap-4 sm:grid-cols-2">
+                      <div>
+                        <label className="mb-1.5 block text-xs font-bold text-abyss">
+                          Full Name
+                        </label>
+                        <input
+                          type="text"
+                          value={bioForm.full_name}
+                          onChange={(e) =>
+                            setBioForm({ ...bioForm, full_name: e.target.value })
+                          }
+                          className="w-full rounded-xl border border-mist bg-mist-light px-3.5 py-2.5 text-sm text-abyss focus:border-cyan-accent focus:bg-white focus:outline-none"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="mb-1.5 block text-xs font-bold text-abyss">
+                          Staff ID
+                        </label>
+                        <input
+                          type="text"
+                          value={bioForm.staff_id}
+                          onChange={(e) =>
+                            setBioForm({ ...bioForm, staff_id: e.target.value })
+                          }
+                          className="w-full rounded-xl border border-mist bg-mist-light px-3.5 py-2.5 text-sm text-abyss focus:border-cyan-accent focus:bg-white focus:outline-none"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="mb-1.5 block text-xs font-bold text-abyss">
+                          Title / Position
+                        </label>
+                        <input
+                          type="text"
+                          value={bioForm.academic_title}
+                          onChange={(e) =>
+                            setBioForm({ ...bioForm, academic_title: e.target.value })
+                          }
+                          className="w-full rounded-xl border border-mist bg-mist-light px-3.5 py-2.5 text-sm text-abyss focus:border-cyan-accent focus:bg-white focus:outline-none"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="mb-1.5 block text-xs font-bold text-abyss">
+                          Office Location
+                        </label>
+                        <input
+                          type="text"
+                          value={bioForm.office_location}
+                          onChange={(e) =>
+                            setBioForm({ ...bioForm, office_location: e.target.value })
+                          }
+                          className="w-full rounded-xl border border-mist bg-mist-light px-3.5 py-2.5 text-sm text-abyss focus:border-cyan-accent focus:bg-white focus:outline-none"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="mb-1.5 block text-xs font-bold text-abyss">
+                          Phone Number
+                        </label>
+                        <input
+                          type="text"
+                          value={bioForm.phone_number}
+                          onChange={(e) =>
+                            setBioForm({ ...bioForm, phone_number: e.target.value })
+                          }
+                          className="w-full rounded-xl border border-mist bg-mist-light px-3.5 py-2.5 text-sm text-abyss focus:border-cyan-accent focus:bg-white focus:outline-none"
+                        />
+                      </div>
+
+                      <div className="flex items-end">
+                        <button
+                          type="submit"
+                          disabled={savingBio}
+                          className="w-full rounded-xl bg-ocean py-2.5 text-sm font-semibold text-white hover:bg-abyss disabled:opacity-50"
+                        >
+                          {savingBio ? 'Saving...' : 'Save Changes'}
+                        </button>
+                      </div>
+                    </form>
+                  ) : (
+                    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                      <div className="rounded-xl border border-mist/50 bg-mist-light p-4">
+                        <p className="text-xs font-medium text-ocean/65">Full Name</p>
+                        <p className="mt-1 text-base font-bold text-abyss">
+                          {displayName}
+                        </p>
+                      </div>
+                      <div className="rounded-xl border border-mist/50 bg-mist-light p-4">
+                        <p className="text-xs font-medium text-ocean/65">Department</p>
+                        <p className="mt-1 text-base font-bold text-abyss">
+                          {profile?.department_name || 'Faculty-Wide'}
+                        </p>
+                      </div>
+                      <div className="rounded-xl border border-mist/50 bg-mist-light p-4">
+                        <p className="text-xs font-medium text-ocean/65">Staff ID</p>
+                        <p className="mt-1 text-base font-bold text-abyss">
+                          {profile?.staff_id || 'Not set'}
+                        </p>
+                      </div>
+                      <div className="rounded-xl border border-mist/50 bg-mist-light p-4">
+                        <p className="text-xs font-medium text-ocean/65">
+                          Office Location
+                        </p>
+                        <p className="mt-1 text-base font-bold text-abyss">
+                          {profile?.office_location || 'Not specified'}
+                        </p>
+                      </div>
+                      <div className="rounded-xl border border-mist/50 bg-mist-light p-4">
+                        <p className="text-xs font-medium text-ocean/65">Email</p>
+                        <p className="mt-1 text-base font-bold text-abyss">
+                          {profile?.email || 'Not set'}
+                        </p>
+                      </div>
+                      <div className="rounded-xl border border-mist/50 bg-mist-light p-4">
+                        <p className="text-xs font-medium text-ocean/65">Phone</p>
+                        <p className="mt-1 text-base font-bold text-abyss">
+                          {profile?.phone_number || 'Not set'}
+                        </p>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </section>
+            )}
+
+            {/* SECTION 3: DEDICATED DEPARTMENTS PAGE */}
+            {activeSection === 'departments' && (
+              <section className="rounded-2xl border border-mist bg-white p-6 shadow-sm">
+                <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
+                  <div>
+                    <h2 className="text-xl font-bold text-abyss">Departments</h2>
+                    <p className="text-sm text-ocean/65">
+                      View student and supervisor distribution or add a new department.
+                    </p>
+                  </div>
+                  <form onSubmit={handleCreateDepartment} className="flex gap-2">
+                    <input
+                      type="text"
+                      placeholder="New department name..."
+                      value={newDeptName}
+                      onChange={(e) => setNewDeptName(e.target.value)}
+                      className="rounded-xl border border-mist bg-mist-light px-3.5 py-2 text-sm text-abyss focus:border-cyan-accent focus:bg-white focus:outline-none"
+                    />
+                    <button
+                      type="submit"
+                      className="rounded-xl bg-ocean px-4 py-2 text-sm font-semibold text-white hover:bg-abyss"
+                    >
+                      + Add Department
+                    </button>
+                  </form>
+                </div>
+
+                {data.departments.length === 0 ? (
+                  <p className="text-sm text-ocean/65">No departments yet.</p>
+                ) : (
+                  <table className="w-full text-left text-sm">
                     <thead>
-                      <tr className="border-b text-gray-500">
-                        <th className="pb-2">Student</th>
-                        <th className="pb-2">Department</th>
-                        <th className="pb-2">Assigned Supervisor</th>
+                      <tr className="border-b border-mist text-xs uppercase tracking-wider text-ocean/65">
+                        <th className="pb-3">Department Name</th>
+                        <th className="pb-3">Students</th>
+                        <th className="pb-3">Supervisors</th>
                       </tr>
                     </thead>
                     <tbody>
-                      {data.students.map((student) => (
-                        <tr key={student.id} className="border-b last:border-0">
-                          <td className="py-3 font-medium text-gray-800">
-                            {student.username}
-                          </td>
-                          <td className="py-3 text-gray-600">
-                            {student.department || 'Unassigned'}
-                          </td>
-                          <td className="py-3">
-                            <select
-                              value={student.supervisor_id ?? ''}
-                              onChange={(e) =>
-                                handleAssignSupervisor(student.id, e.target.value)
-                              }
-                              className="rounded-md border border-gray-300 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                            >
-                              <option value="">-- Unassigned --</option>
-                              {data.lecturers.map((lec) => (
-                                <option key={lec.id} value={lec.id}>
-                                  {lec.username}
-                                </option>
-                              ))}
-                            </select>
-                          </td>
+                      {data.departments.map((dept) => (
+                        <tr
+                          key={dept.id}
+                          className="border-b border-mist/50 last:border-0"
+                        >
+                          <td className="py-3.5 font-bold text-abyss">{dept.name}</td>
+                          <td className="py-3.5 text-ocean">{dept.students}</td>
+                          <td className="py-3.5 text-ocean">{dept.supervisors}</td>
                         </tr>
                       ))}
                     </tbody>
                   </table>
+                )}
+              </section>
+            )}
+
+            {/* SECTION 4: DEDICATED STUDENTS & SUPERVISOR ASSIGNMENT */}
+            {activeSection === 'students' && (
+              <section className="rounded-2xl border border-mist bg-white p-6 shadow-sm">
+                <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
+                  <div>
+                    <h2 className="text-xl font-bold text-abyss">
+                      Students & Supervisor Assignment
+                    </h2>
+                    <p className="text-sm text-ocean/65">
+                      Search students, assign lecturers using the dropdown, or export the directory.
+                    </p>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={handleExportCSV}
+                    disabled={filteredStudents.length === 0}
+                    className="inline-flex items-center gap-2 rounded-xl border border-mist bg-mist/30 px-4 py-2 text-xs font-semibold text-ocean transition hover:bg-mist/60 disabled:opacity-50"
+                  >
+                    Export Directory CSV
+                  </button>
                 </div>
-              )}
-            </div>
+
+                <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+                  <input
+                    type="text"
+                    placeholder="Search by student name, course, Reg No., or workplace..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="w-full max-w-sm rounded-xl border border-mist bg-mist-light px-4 py-2.5 text-sm text-abyss placeholder-ocean/40 focus:border-cyan-accent focus:bg-white focus:outline-none"
+                  />
+
+                  <div className="flex gap-2">
+                    {(
+                      [
+                        { id: 'all', label: `All (${data.students.length})` },
+                        {
+                          id: 'unassigned',
+                          label: `Unassigned (${data.students.filter((s) => !s.supervisor_id).length})`,
+                        },
+                        {
+                          id: 'assigned',
+                          label: `Assigned (${data.students.filter((s) => s.supervisor_id).length})`,
+                        },
+                      ] as { id: AssignmentFilter; label: string }[]
+                    ).map((tab) => (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        onClick={() => setAssignFilter(tab.id)}
+                        className={`rounded-lg px-3.5 py-2 text-xs font-semibold transition ${
+                          assignFilter === tab.id
+                            ? 'bg-ocean text-white'
+                            : 'border border-mist bg-white text-ocean/80 hover:bg-mist-light'
+                        }`}
+                      >
+                        {tab.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {filteredStudents.length === 0 ? (
+                  <div className="rounded-xl border border-dashed border-mist bg-mist-light p-8 text-center text-sm text-ocean/65">
+                    No students match your search filter.
+                  </div>
+                ) : (
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left text-sm">
+                      <thead>
+                        <tr className="border-b border-mist text-xs uppercase tracking-wider text-ocean/65">
+                          <th className="pb-3">Student</th>
+                          <th className="pb-3">Course / Program</th>
+                          <th className="pb-3">Place of Internship</th>
+                          <th className="pb-3">Assigned Supervisor</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {filteredStudents.map((student) => (
+                          <tr
+                            key={student.id}
+                            className="border-b border-mist/50 transition hover:bg-mist-light last:border-0"
+                          >
+                            <td className="py-3.5 pr-4">
+                              <Link
+                                to={`/lecturer/student/${student.id}`}
+                                className="font-bold text-abyss hover:text-terracotta hover:underline"
+                              >
+                                {student.full_name}
+                              </Link>
+                              <p className="text-xs text-ocean/65">
+                                {student.student_id_number || `@${student.username}`}
+                              </p>
+                            </td>
+
+                            <td className="py-3.5 pr-4">
+                              <p className="font-medium text-abyss">
+                                {student.major || 'Not specified'}
+                              </p>
+                              <p className="text-xs text-ocean/65">
+                                {student.department || 'No dept'}
+                                {student.year_of_study ? ` • Year ${student.year_of_study}` : ''}
+                                {student.semester ? ` (${student.semester})` : ''}
+                              </p>
+                            </td>
+
+                            <td className="py-3.5 pr-4 text-ocean">
+                              {student.placement_company || (
+                                <span className="text-xs font-medium text-terracotta">
+                                  Not assigned
+                                </span>
+                              )}
+                            </td>
+
+                            <td className="py-3.5">
+                              <select
+                                value={student.supervisor_id ?? ''}
+                                onChange={(e) =>
+                                  handleAssignSupervisor(student.id, e.target.value)
+                                }
+                                className={`rounded-xl border px-3 py-2 text-xs font-semibold focus:border-cyan-accent focus:outline-none ${
+                                  student.supervisor_id
+                                    ? 'border-mist bg-mist-light text-abyss'
+                                    : 'border-terracotta/50 bg-mist-light text-terracotta'
+                                }`}
+                              >
+                                <option value="">-- Unassigned --</option>
+                                {data.lecturers.map((lec) => (
+                                  <option key={lec.id} value={lec.id}>
+                                    {lec.full_name}
+                                  </option>
+                                ))}
+                              </select>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </section>
+            )}
           </>
         )}
       </div>
-    </div>
+    </PortalLayout>
   );
 }
 

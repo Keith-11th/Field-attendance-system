@@ -18,6 +18,15 @@ class UserProfile(models.Model):
     )
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='profile')
     role = models.CharField(max_length=20, choices=ROLE_CHOICES, default='student')
+    full_name = models.CharField(max_length=150, blank=True)
+    student_id_number = models.CharField(max_length=50, blank=True)
+    major = models.CharField(max_length=150, blank=True)
+    year_of_study = models.PositiveSmallIntegerField(null=True, blank=True)
+    semester = models.CharField(max_length=50, blank=True)
+    staff_id = models.CharField(max_length=50, blank=True)
+    academic_title = models.CharField(max_length=100, blank=True)
+    office_location = models.CharField(max_length=120, blank=True)
+    phone_number = models.CharField(max_length=30, blank=True)
     department = models.ForeignKey(
         Department,
         on_delete=models.SET_NULL,
@@ -96,6 +105,49 @@ class Placement(models.Model):
     latitude = models.FloatField(validators=[MinValueValidator(-90), MaxValueValidator(90)])
     longitude = models.FloatField(validators=[MinValueValidator(-180), MaxValueValidator(180)])
     radius_m = models.PositiveIntegerField(default=150)
+    start_date = models.DateField(null=True, blank=True)
+    end_date = models.DateField(null=True, blank=True)
+
+    @property
+    def duration_days(self):
+        if self.start_date and self.end_date and self.end_date >= self.start_date:
+            return (self.end_date - self.start_date).days + 1
+        return None
+
+    @property
+    def duration_weeks(self):
+        days = self.duration_days
+        return round(days / 7, 1) if days is not None else None
+
+    @property
+    def days_elapsed(self):
+        from django.utils import timezone
+
+        days = self.duration_days
+        if days is None:
+            return None
+        today = timezone.localdate()
+        if today < self.start_date:
+            return 0
+        if today > self.end_date:
+            return days
+        return (today - self.start_date).days + 1
+
+    @property
+    def days_remaining(self):
+        days = self.duration_days
+        elapsed = self.days_elapsed
+        if days is None or elapsed is None:
+            return None
+        return max(days - elapsed, 0)
+
+    @property
+    def progress_percent(self):
+        days = self.duration_days
+        elapsed = self.days_elapsed
+        if not days or elapsed is None:
+            return 0
+        return min(100, round((elapsed / days) * 100))
 
     def __str__(self):
         return f"{self.student.username} @ {self.company_name}"

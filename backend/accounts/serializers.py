@@ -36,9 +36,29 @@ class RegisterSerializer(serializers.ModelSerializer):
 
 
 class PlacementSerializer(serializers.ModelSerializer):
+    duration_days = serializers.IntegerField(read_only=True)
+    duration_weeks = serializers.FloatField(read_only=True)
+    days_elapsed = serializers.IntegerField(read_only=True)
+    days_remaining = serializers.IntegerField(read_only=True)
+    progress_percent = serializers.IntegerField(read_only=True)
+
     class Meta:
         model = Placement
-        fields = ['id', 'company_name', 'address', 'latitude', 'longitude', 'radius_m']
+        fields = [
+            'id',
+            'company_name',
+            'address',
+            'latitude',
+            'longitude',
+            'radius_m',
+            'start_date',
+            'end_date',
+            'duration_days',
+            'duration_weeks',
+            'days_elapsed',
+            'days_remaining',
+            'progress_percent',
+        ]
 
 
 class DepartmentSerializer(serializers.ModelSerializer):
@@ -63,12 +83,22 @@ class UserProfileSerializer(serializers.ModelSerializer):
             'username',
             'email',
             'role',
+            'full_name',
+            'student_id_number',
+            'major',
+            'year_of_study',
+            'semester',
+            'staff_id',
+            'academic_title',
+            'office_location',
+            'phone_number',
             'department',
             'department_name',
             'supervisor',
             'supervisor_name',
             'placement',
         ]
+        read_only_fields = ['role', 'department', 'supervisor']
 
     def get_placement(self, obj):
         placement = getattr(obj.user, 'placement', None)

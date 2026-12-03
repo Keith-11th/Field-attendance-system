@@ -17,13 +17,13 @@ class DepartmentAdmin(admin.ModelAdmin):
 
 @admin.register(UserProfile)
 class UserProfileAdmin(admin.ModelAdmin):
-    list_display = ('user', 'role', 'department', 'supervisor')
-    list_filter = ('role', 'department')
+    list_display = ('user', 'full_name', 'role', 'major', 'year_of_study', 'semester', 'supervisor')
+    list_filter = ('role', 'department', 'year_of_study')
 
 
 @admin.register(Placement)
 class PlacementAdmin(admin.ModelAdmin):
-    list_display = ('student', 'company_name', 'radius_m')
+    list_display = ('student', 'company_name', 'start_date', 'end_date', 'radius_m')
 
 
 @admin.register(Attendance)

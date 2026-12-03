@@ -82,6 +82,11 @@ class CurrentUserProfileView(APIView):
                         "username": request.user.username,
                         "email": request.user.email,
                         "role": "coordinator",
+                        "full_name": request.user.get_full_name() or request.user.username,
+                        "student_id_number": "",
+                        "major": "",
+                        "year_of_study": None,
+                        "semester": "",
                         "department": None,
                         "department_name": None,
                         "supervisor": None,
@@ -93,6 +98,20 @@ class CurrentUserProfileView(APIView):
                 {"error": "Profile not found"},
                 status=status.HTTP_404_NOT_FOUND,
             )
+
+    def patch(self, request):
+        try:
+            profile = request.user.profile
+        except UserProfile.DoesNotExist:
+            return Response(
+                {"error": "Profile not found"},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+        serializer = UserProfileSerializer(profile, data=request.data, partial=True)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 
 class AttendanceViewSet(viewsets.ModelViewSet):
@@ -305,11 +324,20 @@ class LecturerStudentListView(APIView):
                 {
                     "id": student.id,
                     "username": student.username,
+                    "full_name": profile.full_name or student.username,
+                    "student_id_number": profile.student_id_number,
+                    "major": profile.major,
+                    "year_of_study": profile.year_of_study,
+                    "semester": profile.semester,
                     "email": student.email,
                     "department": profile.department.name if profile.department else None,
                     "placement_company": placement.company_name if placement else None,
+                    "placement_progress": placement.progress_percent if placement else None,
+                    "days_elapsed": placement.days_elapsed if placement else None,
+                    "duration_days": placement.duration_days if placement else None,
                     "attendance_count": total_att,
                     "verified_count": verified_att,
+                    "pending_logbooks": pending_count,
                     "approved_logbooks": approved_count,
                     "total_logbooks": logbooks.count(),
                     "logbook_status": logbook_status,
@@ -346,6 +374,11 @@ class LecturerStudentDetailView(APIView):
             {
                 "id": student.id,
                 "username": student.username,
+                "full_name": student.profile.full_name or student.username,
+                "student_id_number": student.profile.student_id_number,
+                "major": student.profile.major,
+                "year_of_study": student.profile.year_of_study,
+                "semester": student.profile.semester,
                 "email": student.email,
                 "department": student.profile.department.name
                 if student.profile.department
@@ -390,27 +423,45 @@ class CoordinatorOverviewView(APIView):
                 }
             )
 
-        students_data = [
-            {
-                "id": sp.user.id,
-                "username": sp.user.username,
-                "email": sp.user.email,
-                "department": sp.department.name if sp.department else None,
-                "supervisor_id": sp.supervisor_id,
-                "supervisor_name": sp.supervisor.username if sp.supervisor else None,
-            }
-            for sp in student_profiles
-        ]
+        students_data = []
+        for sp in student_profiles:
+            placement = Placement.objects.filter(student=sp.user).first()
+            students_data.append(
+                {
+                    "id": sp.user.id,
+                    "username": sp.user.username,
+                    "full_name": sp.full_name or sp.user.username,
+                    "student_id_number": sp.student_id_number,
+                    "major": sp.major,
+                    "year_of_study": sp.year_of_study,
+                    "semester": sp.semester,
+                    "email": sp.user.email,
+                    "department": sp.department.name if sp.department else None,
+                    "placement_company": placement.company_name if placement else None,
+                    "supervisor_id": sp.supervisor_id,
+                    "supervisor_name": (
+                        sp.supervisor.profile.full_name or sp.supervisor.username
+                        if sp.supervisor and hasattr(sp.supervisor, 'profile')
+                        else (sp.supervisor.username if sp.supervisor else None)
+                    ),
+                }
+            )
 
         lecturers_data = [
             {
                 "id": lp.user.id,
                 "username": lp.user.username,
+                "full_name": lp.full_name or lp.user.username,
                 "email": lp.user.email,
                 "department": lp.department.name if lp.department else None,
             }
             for lp in lecturer_profiles
         ]
+
+        recent_announcements = AnnouncementSerializer(
+            Announcement.objects.select_related('created_by').order_by('-created_at')[:5],
+            many=True,
+        ).data
 
         return Response(
             {
@@ -425,6 +476,7 @@ class CoordinatorOverviewView(APIView):
                 "departments": departments_data,
                 "students": students_data,
                 "lecturers": lecturers_data,
+                "recent_announcements": recent_announcements,
             }
         )
 

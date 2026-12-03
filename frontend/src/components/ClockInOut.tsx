@@ -123,64 +123,109 @@ function ClockInOut({ onStatusChange }: ClockInOutProps) {
   };
 
   return (
-    <div className="mb-6 rounded-lg bg-white p-6 shadow-md">
-      <h2 className="mb-3 text-lg font-semibold text-gray-800">Daily Attendance</h2>
-
-      <p className="mb-1 text-gray-700">
-        Status:{' '}
-        <span className={isClockedIn ? 'font-semibold text-green-600' : 'font-semibold text-gray-600'}>
+    <div className="rounded-2xl border border-mist bg-white p-6 shadow-sm">
+      <div className="mb-4 flex items-center justify-between">
+        <div>
+          <h2 className="text-base font-bold text-abyss">Daily GPS Attendance</h2>
+          <p className="text-xs text-ocean/65">
+            Verify presence at your internship workplace
+          </p>
+        </div>
+        <span
+          className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${
+            isClockedIn
+              ? 'bg-ocean text-white'
+              : 'border border-mist bg-mist-light text-ocean'
+          }`}
+        >
+          <span
+            className={`h-2 w-2 rounded-full ${
+              isClockedIn ? 'bg-terracotta' : 'bg-cyan-accent'
+            }`}
+          />
           {isClockedIn ? 'Clocked In' : 'Clocked Out'}
         </span>
-      </p>
+      </div>
 
       {isClockedIn && lastClockIn && (
-        <p className="mb-2 text-sm text-gray-500">
-          Since: {new Date(lastClockIn).toLocaleString()}
-        </p>
+        <div className="mb-4 rounded-xl bg-mist/30 px-3.5 py-2 text-xs text-abyss">
+          Active session since:{' '}
+          <span className="font-semibold">
+            {new Date(lastClockIn).toLocaleString()}
+          </span>
+        </div>
       )}
 
-      <div className="mb-4 flex items-center gap-3 text-sm text-gray-600">
-        <span>
-          Location:{' '}
-          {locating
-            ? 'Acquiring...'
-            : location
-            ? `Acquired (±${Math.round(location.accuracy)}m)`
-            : 'Unavailable'}
-        </span>
+      <div className="mb-5 flex items-center justify-between rounded-xl border border-mist bg-mist-light px-3.5 py-2.5 text-xs text-abyss">
+        <div className="flex items-center gap-2">
+          <svg
+            className="h-4 w-4 text-cyan-accent"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            strokeWidth={2}
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
+            />
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
+            />
+          </svg>
+          <span>
+            GPS:{' '}
+            <strong className="font-semibold">
+              {locating
+                ? 'Acquiring...'
+                : location
+                ? `Locked (±${Math.round(location.accuracy)}m)`
+                : 'Unavailable'}
+            </strong>
+          </span>
+        </div>
         <button
           type="button"
           onClick={acquireLocation}
           disabled={locating}
-          className="rounded border border-gray-300 px-2 py-1 text-xs font-medium text-gray-700 hover:bg-gray-100 disabled:opacity-50"
+          className="rounded-lg border border-mist bg-white px-2.5 py-1 text-xs font-semibold text-terracotta transition hover:bg-mist-light disabled:opacity-50"
         >
-          Retry location
+          Retry GPS
         </button>
       </div>
 
-      <div className="flex gap-3">
+      <div className="grid grid-cols-2 gap-3">
         <button
           type="button"
           onClick={() => handleClockAction('in')}
           disabled={loading || locating || isClockedIn}
-          className="rounded-md bg-green-600 px-5 py-2 font-semibold text-white hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-50"
+          className="rounded-xl bg-ocean px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-abyss disabled:cursor-not-allowed disabled:opacity-45"
         >
-          {loading && !isClockedIn ? 'Processing...' : 'Clock In'}
+          {loading && !isClockedIn ? 'Clocking In...' : 'Clock In'}
         </button>
         <button
           type="button"
           onClick={() => handleClockAction('out')}
           disabled={loading || locating || !isClockedIn}
-          className="rounded-md bg-red-600 px-5 py-2 font-semibold text-white hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+          className="rounded-xl border border-terracotta bg-terracotta px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-terracotta/90 disabled:cursor-not-allowed disabled:opacity-45"
         >
-          {loading && isClockedIn ? 'Processing...' : 'Clock Out'}
+          {loading && isClockedIn ? 'Clocking Out...' : 'Clock Out'}
         </button>
       </div>
 
       {statusMessage && (
-        <p className={`mt-3 text-sm ${isError ? 'text-red-600' : 'text-green-700'}`}>
+        <div
+          className={`mt-4 rounded-xl border p-3 text-xs font-medium ${
+            isError
+              ? 'border-terracotta/50 bg-mist-light text-terracotta'
+              : 'border-mist bg-mist-light text-abyss'
+          }`}
+        >
           {statusMessage}
-        </p>
+        </div>
       )}
     </div>
   );

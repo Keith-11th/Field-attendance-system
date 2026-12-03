@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import Navbar from './Navbar';
+import PortalLayout from './PortalLayout';
 import API from '../api';
 
 interface LogbookEntry {
@@ -65,27 +65,43 @@ function Logbook() {
 
   function statusBadgeClass(status: string) {
     if (status === 'Approved' || status === 'Up to date') {
-      return 'bg-green-100 text-green-700';
+      return 'bg-ocean text-white';
     }
     if (status === 'Needs Revision' || status === 'Missing entries') {
-      return 'bg-red-100 text-red-700';
+      return 'bg-terracotta text-white';
     }
-    return 'bg-yellow-100 text-yellow-700';
+    return 'bg-mist/50 text-ocean';
   }
 
   return (
-    <div className="min-h-screen bg-gray-100">
-      <Navbar />
-      <div className="mx-auto max-w-4xl p-6">
-        <h1 className="mb-6 text-2xl font-bold text-gray-800">Weekly Logbook</h1>
+    <PortalLayout pageTitle="Weekly Logbook">
+      <div className="space-y-6">
+        <section className="rounded-2xl bg-gradient-to-r from-abyss via-ocean to-abyss p-6 text-white shadow-md">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-accent/50 bg-cyan-accent/20 px-3 py-0.5 text-xs font-semibold text-mist">
+            Field Journal
+          </span>
+          <h2 className="mt-2 text-2xl font-extrabold">Weekly Logbook</h2>
+          <p className="mt-1 text-sm text-mist">
+            Document your weekly tasks and lessons learned — every entry helps your supervisor track your growth.
+          </p>
+        </section>
 
         {error && (
-          <div className="mb-4 rounded bg-red-50 p-3 text-sm text-red-700">{error}</div>
+          <div className="rounded-xl border border-terracotta/50 bg-mist-light p-3 text-sm text-terracotta">
+            {error}
+          </div>
         )}
 
-        <form onSubmit={handleSaveEntry} className="mb-6 rounded-lg bg-white p-6 shadow-md">
+        <form
+          onSubmit={handleSaveEntry}
+          className="rounded-2xl border border-mist bg-white p-6 shadow-sm"
+        >
+          <h3 className="mb-4 text-base font-bold text-abyss">
+            New Weekly Submission
+          </h3>
+
           <div className="mb-4">
-            <label className="mb-1 block text-sm font-medium text-gray-700">
+            <label className="mb-1.5 block text-xs font-semibold text-abyss">
               Week Number
             </label>
             <input
@@ -94,26 +110,26 @@ function Logbook() {
               value={weekNumber}
               onChange={(e) => setWeekNumber(Number(e.target.value))}
               required
-              className="w-32 rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-32 rounded-xl border border-mist bg-mist-light px-3.5 py-2 text-sm text-abyss focus:border-cyan-accent focus:bg-white focus:outline-none"
             />
           </div>
 
           <div className="mb-4">
-            <label className="mb-1 block text-sm font-medium text-gray-700">
+            <label className="mb-1.5 block text-xs font-semibold text-abyss">
               Tasks Performed
             </label>
             <textarea
               value={tasksPerformed}
               onChange={(e) => setTasksPerformed(e.target.value)}
-              placeholder="Describe the work and skills practiced this week..."
+              placeholder="Describe the work, tools, and skills you practiced this week..."
               rows={4}
               required
-              className="w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full rounded-xl border border-mist bg-mist-light px-3.5 py-2.5 text-sm text-abyss focus:border-cyan-accent focus:bg-white focus:outline-none"
             />
           </div>
 
-          <div className="mb-4">
-            <label className="mb-1 block text-sm font-medium text-gray-700">
+          <div className="mb-5">
+            <label className="mb-1.5 block text-xs font-semibold text-abyss">
               Challenges Faced (optional)
             </label>
             <textarea
@@ -121,33 +137,36 @@ function Logbook() {
               onChange={(e) => setChallenges(e.target.value)}
               placeholder="Any blockers or lessons learned..."
               rows={2}
-              className="w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full rounded-xl border border-mist bg-mist-light px-3.5 py-2.5 text-sm text-abyss focus:border-cyan-accent focus:bg-white focus:outline-none"
             />
           </div>
 
           <button
             type="submit"
             disabled={loading || !tasksPerformed.trim()}
-            className="rounded-md bg-blue-600 px-6 py-2 font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+            className="rounded-xl bg-ocean px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-abyss disabled:opacity-50"
           >
-            {loading ? 'Saving...' : 'Submit Weekly Entry'}
+            {loading ? 'Submitting...' : 'Submit Weekly Entry'}
           </button>
         </form>
 
-        <div className="flex flex-col gap-4">
+        <div className="space-y-4">
           {entries.length === 0 ? (
-            <div className="rounded-lg bg-white p-6 text-gray-500 shadow-md">
-              No logbook entries yet.
+            <div className="rounded-2xl border border-dashed border-mist bg-white p-8 text-center text-sm text-ocean/65">
+              No logbook entries yet. Submit Week 1 above to get started!
             </div>
           ) : (
             entries.map((entry) => (
-              <div key={entry.id} className="rounded-lg bg-white p-6 shadow-md">
+              <div
+                key={entry.id}
+                className="rounded-2xl border border-mist bg-white p-6 shadow-sm"
+              >
                 <div className="mb-2 flex items-center justify-between">
-                  <h2 className="text-lg font-semibold text-gray-800">
+                  <h3 className="text-base font-bold text-abyss">
                     Week {entry.week_number}
-                  </h2>
+                  </h3>
                   <span
-                    className={`rounded px-2.5 py-0.5 text-xs font-semibold ${statusBadgeClass(
+                    className={`rounded-full px-3 py-0.5 text-xs font-semibold ${statusBadgeClass(
                       entry.status
                     )}`}
                   >
@@ -155,24 +174,24 @@ function Logbook() {
                   </span>
                 </div>
 
-                <p className="mb-2 whitespace-pre-line text-gray-700">
+                <p className="mb-2 whitespace-pre-line text-sm text-abyss">
                   {entry.tasks_performed}
                 </p>
 
                 {entry.challenges && (
-                  <p className="mb-2 text-sm text-gray-600">
+                  <p className="mb-2 text-xs text-ocean/80">
                     <span className="font-semibold">Challenges:</span> {entry.challenges}
                   </p>
                 )}
 
                 {entry.supervisor_comment && (
-                  <div className="mt-3 rounded bg-blue-50 p-3 text-sm text-blue-800">
-                    <span className="font-semibold">Supervisor Feedback:</span>{' '}
+                  <div className="mt-3 rounded-xl border border-mist bg-mist-light p-3 text-xs text-abyss">
+                    <span className="font-bold">Supervisor Feedback:</span>{' '}
                     {entry.supervisor_comment}
                   </div>
                 )}
 
-                <p className="mt-2 text-xs text-gray-400">
+                <p className="mt-3 text-xs text-mist/80">
                   Submitted {new Date(entry.created_at).toLocaleString()}
                 </p>
               </div>
@@ -180,7 +199,7 @@ function Logbook() {
           )}
         </div>
       </div>
-    </div>
+    </PortalLayout>
   );
 }
 

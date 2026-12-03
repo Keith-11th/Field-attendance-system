@@ -1,1 +1,10 @@
 @import "tailwindcss";
+
+@theme {
+  --color-abyss: #003135;
+  --color-ocean: #024950;
+  --color-terracotta: #964734;
+  --color-cyan-accent: #0FA4AF;
+  --color-mist: #AFDDE5;
+  --color-mist-light: #F2F9FA;
+}

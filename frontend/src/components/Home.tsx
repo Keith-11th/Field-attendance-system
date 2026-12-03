@@ -24,7 +24,7 @@ function Home() {
             <p className="text-sm text-gray-400">{page.section}</p>
             <Link
               to={page.path}
-              className="text-lg font-semibold text-blue-600 hover:underline"
+              className="text-lg font-semibold text-terracotta hover:underline"
             >
               {page.label}
             </Link>
