@@ -1,9 +1,12 @@
 import axios from 'axios';
 
-export const BACKEND_BASE_URL = 'http://127.0.0.1:8000';
+export const BACKEND_BASE_URL = (
+  import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000'
+).replace(/\/+$/, '');
 
 const API = axios.create({
   baseURL: `${BACKEND_BASE_URL}/api/accounts/`,
+  timeout: 15000,
 });
 
 export function clearAuthStorage() {
@@ -25,7 +28,7 @@ API.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
-// Automatically refresh an expired access token on 401 responses
+// Automatically refresh an expired access token on 401 responses (supports refresh token rotation)
 API.interceptors.response.use(
   (response) => response,
   async (error) => {
@@ -40,12 +43,15 @@ API.interceptors.response.use(
       if (refreshToken) {
         originalRequest._retry = true;
         try {
-          const refreshResponse = await axios.post<{ access: string }>(
+          const refreshResponse = await axios.post<{ access: string; refresh?: string }>(
             `${BACKEND_BASE_URL}/api/token/refresh/`,
             { refresh: refreshToken }
           );
           const newAccess = refreshResponse.data.access;
           localStorage.setItem('access_token', newAccess);
+          if (refreshResponse.data.refresh) {
+            localStorage.setItem('refresh_token', refreshResponse.data.refresh);
+          }
           originalRequest.headers.Authorization = `Bearer ${newAccess}`;
           return API(originalRequest);
         } catch {

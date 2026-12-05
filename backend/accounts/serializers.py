@@ -1,5 +1,10 @@
-from rest_framework import serializers
+import os
+import secrets
+from django.conf import settings
 from django.contrib.auth.models import User
+from django.contrib.auth.password_validation import validate_password
+from django.utils.html import strip_tags
+from rest_framework import serializers
 from .models import (
     Announcement,
     Attendance,
@@ -10,6 +15,16 @@ from .models import (
     UserProfile,
 )
 
+ALLOWED_REPORT_EXTENSIONS = {'.pdf', '.doc', '.docx', '.txt', '.png', '.jpg', '.jpeg'}
+MAX_REPORT_SIZE_BYTES = 5 * 1024 * 1024  # 5 MB
+
+
+def sanitize_text(value: str | None) -> str:
+    """Strip HTML tags and surrounding whitespace to prevent stored XSS."""
+    if value is None:
+        return ''
+    return strip_tags(str(value)).strip()
+
 
 class RegisterSerializer(serializers.ModelSerializer):
     password = serializers.CharField(write_only=True, min_length=8)
@@ -19,16 +34,40 @@ class RegisterSerializer(serializers.ModelSerializer):
         write_only=True,
         required=False,
     )
+    invite_code = serializers.CharField(write_only=True, required=False, allow_blank=True)
 
     class Meta:
         model = User
-        fields = ['username', 'email', 'password', 'role']
+        fields = ['username', 'email', 'password', 'role', 'invite_code']
+
+    def validate_username(self, value):
+        cleaned = sanitize_text(value)
+        if not cleaned:
+            raise serializers.ValidationError('Username cannot be empty.')
+        return cleaned
+
+    def validate_password(self, value):
+        validate_password(value)
+        return value
+
+    def validate(self, attrs):
+        role = attrs.get('role', 'student')
+        invite_code = attrs.get('invite_code', '')
+        required_code = getattr(settings, 'STAFF_INVITE_CODE', '')
+
+        if role in ('lecturer', 'coordinator') and required_code:
+            if not invite_code or not secrets.compare_digest(invite_code, required_code):
+                raise serializers.ValidationError(
+                    {'invite_code': 'A valid staff invite code is required for lecturer or coordinator registration.'}
+                )
+        return attrs
 
     def create(self, validated_data):
         role = validated_data.pop('role', 'student')
+        validated_data.pop('invite_code', None)
         user = User.objects.create_user(
             username=validated_data['username'],
-            email=validated_data.get('email', ''),
+            email=validated_data.get('email', '').strip(),
             password=validated_data['password'],
         )
         UserProfile.objects.create(user=user, role=role)
@@ -60,11 +99,23 @@ class PlacementSerializer(serializers.ModelSerializer):
             'progress_percent',
         ]
 
+    def validate_company_name(self, value):
+        return sanitize_text(value)
+
+    def validate_address(self, value):
+        return sanitize_text(value)
+
 
 class DepartmentSerializer(serializers.ModelSerializer):
     class Meta:
         model = Department
         fields = ['id', 'name']
+
+    def validate_name(self, value):
+        cleaned = sanitize_text(value)
+        if not cleaned:
+            raise serializers.ValidationError('Department name cannot be empty.')
+        return cleaned
 
 
 class UserProfileSerializer(serializers.ModelSerializer):
@@ -99,6 +150,21 @@ class UserProfileSerializer(serializers.ModelSerializer):
             'placement',
         ]
         read_only_fields = ['role', 'department', 'supervisor']
+
+    def validate(self, attrs):
+        for field in (
+            'full_name',
+            'student_id_number',
+            'major',
+            'semester',
+            'staff_id',
+            'academic_title',
+            'office_location',
+            'phone_number',
+        ):
+            if field in attrs:
+                attrs[field] = sanitize_text(attrs[field])
+        return attrs
 
     def get_placement(self, obj):
         placement = getattr(obj.user, 'placement', None)
@@ -139,6 +205,9 @@ class AttendanceSerializer(serializers.ModelSerializer):
             'hours_worked',
         ]
 
+    def validate_remarks(self, value):
+        return sanitize_text(value)
+
 
 class LogbookEntrySerializer(serializers.ModelSerializer):
     student_name = serializers.CharField(source='student.username', read_only=True)
@@ -158,6 +227,20 @@ class LogbookEntrySerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ['student', 'status', 'supervisor_comment', 'created_at']
 
+    def validate_week_number(self, value):
+        if value < 1 or value > 52:
+            raise serializers.ValidationError('Week number must be between 1 and 52.')
+        return value
+
+    def validate_tasks_performed(self, value):
+        cleaned = sanitize_text(value)
+        if not cleaned:
+            raise serializers.ValidationError('Tasks performed cannot be empty.')
+        return cleaned
+
+    def validate_challenges(self, value):
+        return sanitize_text(value)
+
 
 class AnnouncementSerializer(serializers.ModelSerializer):
     created_by_name = serializers.CharField(
@@ -169,6 +252,18 @@ class AnnouncementSerializer(serializers.ModelSerializer):
         fields = ['id', 'title', 'message', 'created_by', 'created_by_name', 'created_at']
         read_only_fields = ['created_by', 'created_at']
 
+    def validate_title(self, value):
+        cleaned = sanitize_text(value)
+        if not cleaned:
+            raise serializers.ValidationError('Title cannot be empty.')
+        return cleaned
+
+    def validate_message(self, value):
+        cleaned = sanitize_text(value)
+        if not cleaned:
+            raise serializers.ValidationError('Message cannot be empty.')
+        return cleaned
+
 
 class ReportSubmissionSerializer(serializers.ModelSerializer):
     student_name = serializers.CharField(source='student.username', read_only=True)
@@ -179,5 +274,18 @@ class ReportSubmissionSerializer(serializers.ModelSerializer):
         fields = ['id', 'student', 'student_name', 'title', 'file', 'file_name', 'uploaded_at']
         read_only_fields = ['student', 'uploaded_at']
 
+    def validate_title(self, value):
+        return sanitize_text(value)
+
+    def validate_file(self, value):
+        ext = os.path.splitext(value.name)[1].lower()
+        if ext not in ALLOWED_REPORT_EXTENSIONS:
+            raise serializers.ValidationError(
+                f'Unsupported file type "{ext}". Allowed types: {", ".join(sorted(ALLOWED_REPORT_EXTENSIONS))}.'
+            )
+        if value.size > MAX_REPORT_SIZE_BYTES:
+            raise serializers.ValidationError('File size must be 5 MB or smaller.')
+        return value
+
     def get_file_name(self, obj):
-        return obj.file.name.split('/')[-1] if obj.file else ''
+        return os.path.basename(obj.file.name) if obj.file else ''

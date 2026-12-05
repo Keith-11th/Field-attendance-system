@@ -6,6 +6,7 @@ from rest_framework import viewsets, permissions, status
 from rest_framework.decorators import action
 from rest_framework.parsers import MultiPartParser, FormParser
 from rest_framework.response import Response
+from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 from .models import (
     Announcement,
@@ -25,6 +26,7 @@ from .serializers import (
     RegisterSerializer,
     ReportSubmissionSerializer,
     UserProfileSerializer,
+    sanitize_text,
 )
 
 
@@ -53,6 +55,8 @@ def get_user_role(user):
 
 class RegisterView(APIView):
     permission_classes = [permissions.AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = 'auth'
 
     def post(self, request):
         serializer = RegisterSerializer(data=request.data)
@@ -133,6 +137,30 @@ class AttendanceViewSet(viewsets.ModelViewSet):
 
     def perform_create(self, serializer):
         serializer.save(student=self.request.user)
+
+    def update(self, request, *args, **kwargs):
+        if get_user_role(request.user) != 'coordinator':
+            return Response(
+                {"error": "Attendance records cannot be modified directly."},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+        return super().update(request, *args, **kwargs)
+
+    def partial_update(self, request, *args, **kwargs):
+        if get_user_role(request.user) != 'coordinator':
+            return Response(
+                {"error": "Attendance records cannot be modified directly."},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+        return super().partial_update(request, *args, **kwargs)
+
+    def destroy(self, request, *args, **kwargs):
+        if get_user_role(request.user) != 'coordinator':
+            return Response(
+                {"error": "Only coordinators can delete attendance records."},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+        return super().destroy(request, *args, **kwargs)
 
     @action(detail=False, methods=['get'], url_path='status')
     def clock_status(self, request):
@@ -260,6 +288,33 @@ class LogbookEntryViewSet(viewsets.ModelViewSet):
     def perform_create(self, serializer):
         serializer.save(student=self.request.user, status='Pending Review')
 
+    def update(self, request, *args, **kwargs):
+        entry = self.get_object()
+        if get_user_role(request.user) == 'student' and entry.status == 'Approved':
+            return Response(
+                {"error": "Approved logbook entries cannot be edited."},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+        return super().update(request, *args, **kwargs)
+
+    def partial_update(self, request, *args, **kwargs):
+        entry = self.get_object()
+        if get_user_role(request.user) == 'student' and entry.status == 'Approved':
+            return Response(
+                {"error": "Approved logbook entries cannot be edited."},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+        return super().partial_update(request, *args, **kwargs)
+
+    def destroy(self, request, *args, **kwargs):
+        entry = self.get_object()
+        if get_user_role(request.user) == 'student' and entry.status == 'Approved':
+            return Response(
+                {"error": "Approved logbook entries cannot be deleted."},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+        return super().destroy(request, *args, **kwargs)
+
     @action(detail=True, methods=['patch'], url_path='review')
     def review(self, request, pk=None):
         role = get_user_role(request.user)
@@ -280,7 +335,7 @@ class LogbookEntryViewSet(viewsets.ModelViewSet):
 
         entry.status = new_status
         if 'supervisor_comment' in request.data:
-            entry.supervisor_comment = request.data.get('supervisor_comment', '')
+            entry.supervisor_comment = sanitize_text(request.data.get('supervisor_comment', ''))
         entry.save()
         return Response(LogbookEntrySerializer(entry).data, status=status.HTTP_200_OK)
 
@@ -538,13 +593,37 @@ class AnnouncementViewSet(viewsets.ModelViewSet):
     serializer_class = AnnouncementSerializer
     permission_classes = [permissions.IsAuthenticated]
 
-    def create(self, request, *args, **kwargs):
+    def _require_staff(self, request):
         if get_user_role(request.user) not in ('lecturer', 'coordinator'):
             return Response(
-                {"error": "Only lecturers or coordinators can post announcements."},
+                {"error": "Only lecturers or coordinators can manage announcements."},
                 status=status.HTTP_403_FORBIDDEN,
             )
+        return None
+
+    def create(self, request, *args, **kwargs):
+        denied = self._require_staff(request)
+        if denied:
+            return denied
         return super().create(request, *args, **kwargs)
+
+    def update(self, request, *args, **kwargs):
+        denied = self._require_staff(request)
+        if denied:
+            return denied
+        return super().update(request, *args, **kwargs)
+
+    def partial_update(self, request, *args, **kwargs):
+        denied = self._require_staff(request)
+        if denied:
+            return denied
+        return super().partial_update(request, *args, **kwargs)
+
+    def destroy(self, request, *args, **kwargs):
+        denied = self._require_staff(request)
+        if denied:
+            return denied
+        return super().destroy(request, *args, **kwargs)
 
     def perform_create(self, serializer):
         serializer.save(created_by=self.request.user)
@@ -570,3 +649,28 @@ class ReportSubmissionViewSet(viewsets.ModelViewSet):
 
     def perform_create(self, serializer):
         serializer.save(student=self.request.user)
+
+    def update(self, request, *args, **kwargs):
+        if get_user_role(request.user) != 'coordinator':
+            return Response(
+                {"error": "Submitted reports cannot be modified directly."},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+        return super().update(request, *args, **kwargs)
+
+    def partial_update(self, request, *args, **kwargs):
+        if get_user_role(request.user) != 'coordinator':
+            return Response(
+                {"error": "Submitted reports cannot be modified directly."},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+        return super().partial_update(request, *args, **kwargs)
+
+    def destroy(self, request, *args, **kwargs):
+        report = self.get_object()
+        if get_user_role(request.user) != 'coordinator' and report.student_id != request.user.id:
+            return Response(
+                {"error": "You can only delete your own reports."},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+        return super().destroy(request, *args, **kwargs)

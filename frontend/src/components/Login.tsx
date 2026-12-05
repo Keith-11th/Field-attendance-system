@@ -46,6 +46,7 @@ function Login() {
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [inviteCode, setInviteCode] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
@@ -65,16 +66,18 @@ function Login() {
     try {
       if (isRegisterMode) {
         await API.post('register/', {
-          username,
-          email,
+          username: username.trim(),
+          email: email.trim(),
           password,
           role: selectedRole,
+          invite_code: selectedRole !== 'student' ? inviteCode.trim() : '',
         });
         setSuccess(
           `${activeRole.label} account created! You can now sign in.`
         );
         setIsRegisterMode(false);
         setPassword('');
+        setInviteCode('');
       } else {
         const tokenResponse = await axios.post<{ access: string; refresh: string }>(
           `${BACKEND_BASE_URL}/api/token/`,
@@ -373,6 +376,23 @@ function Login() {
                       className="w-full rounded-xl border border-mist bg-mist-light py-2.5 pr-4 pl-10 text-sm text-abyss placeholder-ocean/40 transition focus:border-cyan-accent focus:bg-white focus:outline-none focus:ring-2 focus:ring-cyan-accent/25"
                     />
                   </div>
+                </div>
+              )}
+
+              {/* Staff Invite Code (Register mode for Lecturer/Coordinator) */}
+              {isRegisterMode && selectedRole !== 'student' && (
+                <div className="mb-4">
+                  <label className="mb-1.5 block text-xs font-semibold text-abyss">
+                    Staff Invite Code
+                  </label>
+                  <input
+                    type="password"
+                    placeholder="Enter faculty staff invite code"
+                    value={inviteCode}
+                    onChange={(e) => setInviteCode(e.target.value)}
+                    required
+                    className="w-full rounded-xl border border-mist bg-mist-light px-4 py-2.5 text-sm text-abyss placeholder-ocean/40 transition focus:border-cyan-accent focus:bg-white focus:outline-none focus:ring-2 focus:ring-cyan-accent/25"
+                  />
                 </div>
               )}
 

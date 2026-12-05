@@ -98,6 +98,7 @@ function Reports() {
 
           <input
             type="file"
+            accept=".pdf,.doc,.docx,.txt,.png,.jpg,.jpeg"
             onChange={handleFileChange}
             required
             className="mb-5 block w-full rounded-xl border border-dashed border-mist bg-mist-light p-3 text-sm text-abyss file:mr-4 file:rounded-lg file:border-0 file:bg-ocean file:px-4 file:py-2 file:text-xs file:font-semibold file:text-white hover:file:bg-abyss"
@@ -127,7 +128,7 @@ function Reports() {
                   <a
                     href={report.file}
                     target="_blank"
-                    rel="noreferrer"
+                    rel="noopener noreferrer"
                     className="font-semibold text-terracotta hover:text-cyan-accent hover:underline"
                   >
                     {report.title || report.file_name}
