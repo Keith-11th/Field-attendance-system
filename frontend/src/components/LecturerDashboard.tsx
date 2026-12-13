@@ -239,7 +239,7 @@ function LecturerDashboard() {
     <PortalLayout pageTitle={pageTitles[activeSection] || 'Supervision Dashboard'}>
       <div className="space-y-6">
         {error && (
-          <div className="rounded-xl border border-terracotta/50 bg-mist-light p-4 text-sm text-terracotta">
+          <div className="rounded-xl border border-[#3b82f6]/40 bg-[#060b1a]/80 p-4 text-sm text-[#51a2ff]">
             {error}
           </div>
         )}
@@ -247,23 +247,23 @@ function LecturerDashboard() {
         {/* SECTION 1: CLEAN OVERVIEW & QUICK JUMP */}
         {activeSection === 'overview' && (
           <>
-            <section className="rounded-2xl bg-gradient-to-r from-abyss via-ocean to-abyss p-6 text-white shadow-md">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-accent/50 bg-cyan-accent/20 px-3 py-0.5 text-xs font-semibold text-mist">
+            <section className="rounded-2xl bg-gradient-to-r from-[#0a1020]/95 via-[#101828]/95 to-[#0b1b3a]/95 border border-white/10 p-6 text-white shadow-md">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#3b82f6]/40 bg-[#155dfc]/20 px-3 py-0.5 text-xs font-semibold text-[#d1d5dc]">
                 {profile?.department_name || 'Faculty Supervision'}
               </span>
               <h2 className="mt-2 text-2xl font-extrabold">{displayName}</h2>
-              <p className="mt-1 text-sm text-mist">
+              <p className="mt-1 text-sm text-[#d1d5dc]">
                 {profile?.academic_title || 'University Supervisor'} — choose any card below or use the left menu to access what you need.
               </p>
             </section>
 
             {/* 4 Clear KPI Cards */}
             <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-              <div className="rounded-2xl border border-mist bg-white p-5 shadow-sm">
-                <p className="text-xs font-semibold uppercase tracking-wider text-ocean/65">
+              <div className="rounded-2xl border border-white/10 bg-[#101828]/85 backdrop-blur-md p-5 shadow-sm">
+                <p className="text-xs font-semibold uppercase tracking-wider text-[#99a1af]">
                   Assigned Students
                 </p>
-                <p className="mt-2 text-3xl font-extrabold text-abyss">
+                <p className="mt-2 text-3xl font-extrabold text-white">
                   {metrics.totalStudents}
                 </p>
               </div>
@@ -271,32 +271,32 @@ function LecturerDashboard() {
               <div
                 className={`rounded-2xl border p-5 shadow-sm ${
                   metrics.totalPending > 0
-                    ? 'border-terracotta/50 bg-mist/35'
-                    : 'border-mist bg-white'
+                    ? 'border-[#3b82f6]/40 bg-[#155dfc]/10'
+                    : 'border-white/10 bg-white'
                 }`}
               >
-                <p className="text-xs font-semibold uppercase tracking-wider text-terracotta">
+                <p className="text-xs font-semibold uppercase tracking-wider text-[#51a2ff]">
                   Pending Reviews
                 </p>
-                <p className="mt-2 text-3xl font-extrabold text-abyss">
+                <p className="mt-2 text-3xl font-extrabold text-white">
                   {metrics.totalPending}
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-mist bg-white p-5 shadow-sm">
-                <p className="text-xs font-semibold uppercase tracking-wider text-ocean/65">
+              <div className="rounded-2xl border border-white/10 bg-[#101828]/85 backdrop-blur-md p-5 shadow-sm">
+                <p className="text-xs font-semibold uppercase tracking-wider text-[#99a1af]">
                   GPS Verified Rate
                 </p>
-                <p className="mt-2 text-3xl font-extrabold text-terracotta">
+                <p className="mt-2 text-3xl font-extrabold text-[#05df72]">
                   {metrics.verificationRate}%
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-mist bg-white p-5 shadow-sm">
-                <p className="text-xs font-semibold uppercase tracking-wider text-ocean/65">
+              <div className="rounded-2xl border border-white/10 bg-[#101828]/85 backdrop-blur-md p-5 shadow-sm">
+                <p className="text-xs font-semibold uppercase tracking-wider text-[#99a1af]">
                   Attention Needed
                 </p>
-                <p className="mt-2 text-3xl font-extrabold text-abyss">
+                <p className="mt-2 text-3xl font-extrabold text-white">
                   {metrics.atRiskCount}
                 </p>
               </div>
@@ -307,15 +307,15 @@ function LecturerDashboard() {
               <button
                 type="button"
                 onClick={() => setSearchParams({ section: 'profile' })}
-                className="rounded-2xl border border-mist bg-white p-6 text-left shadow-sm transition hover:border-terracotta hover:shadow-md"
+                className="rounded-2xl border border-white/10 bg-[#101828]/85 backdrop-blur-md p-6 text-left shadow-sm transition hover:border-[#3b82f6]/60 hover:shadow-md"
               >
-                <span className="inline-block rounded-lg bg-mist-light px-2.5 py-1 text-xs font-bold text-terracotta">
+                <span className="inline-block rounded-lg bg-[#060b1a]/80 px-2.5 py-1 text-xs font-bold text-[#51a2ff]">
                   My Profile
                 </span>
-                <h3 className="mt-3 text-lg font-bold text-abyss">
+                <h3 className="mt-3 text-lg font-bold text-white">
                   My Biodata & Department
                 </h3>
-                <p className="mt-1 text-sm text-ocean/80">
+                <p className="mt-1 text-sm text-[#d1d5dc]">
                   View or update your name, Staff ID, office location, and contact details.
                 </p>
               </button>
@@ -323,15 +323,15 @@ function LecturerDashboard() {
               <button
                 type="button"
                 onClick={() => setSearchParams({ section: 'students' })}
-                className="rounded-2xl border border-mist bg-white p-6 text-left shadow-sm transition hover:border-terracotta hover:shadow-md"
+                className="rounded-2xl border border-white/10 bg-[#101828]/85 backdrop-blur-md p-6 text-left shadow-sm transition hover:border-[#3b82f6]/60 hover:shadow-md"
               >
-                <span className="inline-block rounded-lg bg-mist/50 px-2.5 py-1 text-xs font-bold text-ocean">
+                <span className="inline-block rounded-lg bg-[#1e2939] px-2.5 py-1 text-xs font-bold text-[#8ec5ff]">
                   {metrics.totalStudents} Students
                 </span>
-                <h3 className="mt-3 text-lg font-bold text-abyss">
+                <h3 className="mt-3 text-lg font-bold text-white">
                   Assigned Student Records
                 </h3>
-                <p className="mt-1 text-sm text-ocean/80">
+                <p className="mt-1 text-sm text-[#d1d5dc]">
                   Check attendance, approve weekly logbooks, and export CSV reports.
                 </p>
               </button>
@@ -339,15 +339,15 @@ function LecturerDashboard() {
               <button
                 type="button"
                 onClick={() => setSearchParams({ section: 'broadcast' })}
-                className="rounded-2xl border border-mist bg-white p-6 text-left shadow-sm transition hover:border-terracotta hover:shadow-md"
+                className="rounded-2xl border border-white/10 bg-[#101828]/85 backdrop-blur-md p-6 text-left shadow-sm transition hover:border-[#3b82f6]/60 hover:shadow-md"
               >
-                <span className="inline-block rounded-lg bg-mist-light px-2.5 py-1 text-xs font-bold text-terracotta">
+                <span className="inline-block rounded-lg bg-[#060b1a]/80 px-2.5 py-1 text-xs font-bold text-[#51a2ff]">
                   Communication
                 </span>
-                <h3 className="mt-3 text-lg font-bold text-abyss">
+                <h3 className="mt-3 text-lg font-bold text-white">
                   Send Announcement
                 </h3>
-                <p className="mt-1 text-sm text-ocean/80">
+                <p className="mt-1 text-sm text-[#d1d5dc]">
                   Notify students about site visit dates or logbook submission reminders.
                 </p>
               </button>
@@ -357,16 +357,16 @@ function LecturerDashboard() {
 
         {/* SECTION 2: DEDICATED LECTURER BIODATA & DEPARTMENT */}
         {activeSection === 'profile' && (
-          <section className="overflow-hidden rounded-2xl border border-mist bg-white shadow-sm">
-            <div className="bg-gradient-to-r from-abyss to-ocean px-6 py-6 text-white">
+          <section className="overflow-hidden rounded-2xl border border-white/10 bg-[#101828]/85 backdrop-blur-md shadow-sm">
+            <div className="bg-gradient-to-r from-[#0a1020] to-[#11224d] border-b border-white/10 px-6 py-6 text-white">
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div className="flex items-center gap-4">
-                  <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-terracotta text-lg font-extrabold text-abyss shadow">
+                  <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#155dfc] text-lg font-extrabold text-white shadow">
                     {initials || 'DR'}
                   </div>
                   <div>
                     <h2 className="text-xl font-extrabold text-white">{displayName}</h2>
-                    <p className="text-sm text-mist">
+                    <p className="text-sm text-[#d1d5dc]">
                       {profile?.academic_title || 'University Supervisor'}
                     </p>
                   </div>
@@ -378,7 +378,7 @@ function LecturerDashboard() {
                     setEditingBio(!editingBio);
                     setBioMessage('');
                   }}
-                  className="rounded-xl bg-terracotta px-4 py-2 text-xs font-bold text-white transition hover:bg-terracotta/90"
+                  className="rounded-xl bg-[#155dfc] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#05df72] hover:text-[#060b1a] hover:shadow-[0_0_16px_rgba(5,223,114,0.35)]"
                 >
                   {editingBio ? 'Cancel Editing' : 'Edit My Biodata'}
                 </button>
@@ -387,7 +387,7 @@ function LecturerDashboard() {
 
             <div className="p-6">
               {bioMessage && (
-                <div className="mb-4 rounded-xl border border-mist bg-mist-light p-3 text-sm font-medium text-abyss">
+                <div className="mb-4 rounded-xl border border-white/10 bg-[#060b1a]/80 p-3 text-sm font-medium text-white">
                   {bioMessage}
                 </div>
               )}
@@ -395,31 +395,31 @@ function LecturerDashboard() {
               {editingBio ? (
                 <form onSubmit={handleSaveBiodata} className="grid gap-4 sm:grid-cols-2">
                   <div>
-                    <label className="mb-1.5 block text-xs font-bold text-abyss">
+                    <label className="mb-1.5 block text-xs font-bold text-white">
                       Full Name
                     </label>
                     <input
                       type="text"
                       value={bioForm.full_name}
                       onChange={(e) => setBioForm({ ...bioForm, full_name: e.target.value })}
-                      className="w-full rounded-xl border border-mist bg-mist-light px-3.5 py-2.5 text-sm text-abyss focus:border-cyan-accent focus:bg-white focus:outline-none"
+                      className="w-full rounded-xl border border-white/10 bg-[#060b1a]/80 px-3.5 py-2.5 text-sm text-white focus:border-[#3b82f6] focus:bg-[#101828]/85 backdrop-blur-md focus:outline-none"
                     />
                   </div>
 
                   <div>
-                    <label className="mb-1.5 block text-xs font-bold text-abyss">
+                    <label className="mb-1.5 block text-xs font-bold text-white">
                       Staff ID
                     </label>
                     <input
                       type="text"
                       value={bioForm.staff_id}
                       onChange={(e) => setBioForm({ ...bioForm, staff_id: e.target.value })}
-                      className="w-full rounded-xl border border-mist bg-mist-light px-3.5 py-2.5 text-sm text-abyss focus:border-cyan-accent focus:bg-white focus:outline-none"
+                      className="w-full rounded-xl border border-white/10 bg-[#060b1a]/80 px-3.5 py-2.5 text-sm text-white focus:border-[#3b82f6] focus:bg-[#101828]/85 backdrop-blur-md focus:outline-none"
                     />
                   </div>
 
                   <div>
-                    <label className="mb-1.5 block text-xs font-bold text-abyss">
+                    <label className="mb-1.5 block text-xs font-bold text-white">
                       Academic Title / Specialization
                     </label>
                     <input
@@ -428,12 +428,12 @@ function LecturerDashboard() {
                       onChange={(e) =>
                         setBioForm({ ...bioForm, academic_title: e.target.value })
                       }
-                      className="w-full rounded-xl border border-mist bg-mist-light px-3.5 py-2.5 text-sm text-abyss focus:border-cyan-accent focus:bg-white focus:outline-none"
+                      className="w-full rounded-xl border border-white/10 bg-[#060b1a]/80 px-3.5 py-2.5 text-sm text-white focus:border-[#3b82f6] focus:bg-[#101828]/85 backdrop-blur-md focus:outline-none"
                     />
                   </div>
 
                   <div>
-                    <label className="mb-1.5 block text-xs font-bold text-abyss">
+                    <label className="mb-1.5 block text-xs font-bold text-white">
                       Office Location
                     </label>
                     <input
@@ -442,12 +442,12 @@ function LecturerDashboard() {
                       onChange={(e) =>
                         setBioForm({ ...bioForm, office_location: e.target.value })
                       }
-                      className="w-full rounded-xl border border-mist bg-mist-light px-3.5 py-2.5 text-sm text-abyss focus:border-cyan-accent focus:bg-white focus:outline-none"
+                      className="w-full rounded-xl border border-white/10 bg-[#060b1a]/80 px-3.5 py-2.5 text-sm text-white focus:border-[#3b82f6] focus:bg-[#101828]/85 backdrop-blur-md focus:outline-none"
                     />
                   </div>
 
                   <div>
-                    <label className="mb-1.5 block text-xs font-bold text-abyss">
+                    <label className="mb-1.5 block text-xs font-bold text-white">
                       Phone Number
                     </label>
                     <input
@@ -456,7 +456,7 @@ function LecturerDashboard() {
                       onChange={(e) =>
                         setBioForm({ ...bioForm, phone_number: e.target.value })
                       }
-                      className="w-full rounded-xl border border-mist bg-mist-light px-3.5 py-2.5 text-sm text-abyss focus:border-cyan-accent focus:bg-white focus:outline-none"
+                      className="w-full rounded-xl border border-white/10 bg-[#060b1a]/80 px-3.5 py-2.5 text-sm text-white focus:border-[#3b82f6] focus:bg-[#101828]/85 backdrop-blur-md focus:outline-none"
                     />
                   </div>
 
@@ -464,7 +464,7 @@ function LecturerDashboard() {
                     <button
                       type="submit"
                       disabled={savingBio}
-                      className="w-full rounded-xl bg-ocean py-2.5 text-sm font-semibold text-white hover:bg-abyss disabled:opacity-50"
+                      className="w-full rounded-xl bg-[#155dfc] py-2.5 text-sm font-semibold text-white hover:bg-[#05df72] hover:text-[#060b1a] hover:shadow-[0_0_16px_rgba(5,223,114,0.35)] disabled:opacity-50"
                     >
                       {savingBio ? 'Saving...' : 'Save Changes'}
                     </button>
@@ -472,37 +472,37 @@ function LecturerDashboard() {
                 </form>
               ) : (
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                  <div className="rounded-xl border border-mist/50 bg-mist-light p-4">
-                    <p className="text-xs font-medium text-ocean/65">Full Name</p>
-                    <p className="mt-1 text-base font-bold text-abyss">{displayName}</p>
+                  <div className="rounded-xl border border-white/10 bg-[#060b1a]/80 p-4">
+                    <p className="text-xs font-medium text-[#99a1af]">Full Name</p>
+                    <p className="mt-1 text-base font-bold text-white">{displayName}</p>
                   </div>
-                  <div className="rounded-xl border border-mist/50 bg-mist-light p-4">
-                    <p className="text-xs font-medium text-ocean/65">Department</p>
-                    <p className="mt-1 text-base font-bold text-abyss">
+                  <div className="rounded-xl border border-white/10 bg-[#060b1a]/80 p-4">
+                    <p className="text-xs font-medium text-[#99a1af]">Department</p>
+                    <p className="mt-1 text-base font-bold text-white">
                       {profile?.department_name || 'Not assigned'}
                     </p>
                   </div>
-                  <div className="rounded-xl border border-mist/50 bg-mist-light p-4">
-                    <p className="text-xs font-medium text-ocean/65">Staff ID</p>
-                    <p className="mt-1 text-base font-bold text-abyss">
+                  <div className="rounded-xl border border-white/10 bg-[#060b1a]/80 p-4">
+                    <p className="text-xs font-medium text-[#99a1af]">Staff ID</p>
+                    <p className="mt-1 text-base font-bold text-white">
                       {profile?.staff_id || 'Not set'}
                     </p>
                   </div>
-                  <div className="rounded-xl border border-mist/50 bg-mist-light p-4">
-                    <p className="text-xs font-medium text-ocean/65">Office Location</p>
-                    <p className="mt-1 text-base font-bold text-abyss">
+                  <div className="rounded-xl border border-white/10 bg-[#060b1a]/80 p-4">
+                    <p className="text-xs font-medium text-[#99a1af]">Office Location</p>
+                    <p className="mt-1 text-base font-bold text-white">
                       {profile?.office_location || 'Not specified'}
                     </p>
                   </div>
-                  <div className="rounded-xl border border-mist/50 bg-mist-light p-4">
-                    <p className="text-xs font-medium text-ocean/65">Email Address</p>
-                    <p className="mt-1 text-base font-bold text-abyss">
+                  <div className="rounded-xl border border-white/10 bg-[#060b1a]/80 p-4">
+                    <p className="text-xs font-medium text-[#99a1af]">Email Address</p>
+                    <p className="mt-1 text-base font-bold text-white">
                       {profile?.email || 'Not set'}
                     </p>
                   </div>
-                  <div className="rounded-xl border border-mist/50 bg-mist-light p-4">
-                    <p className="text-xs font-medium text-ocean/65">Phone Number</p>
-                    <p className="mt-1 text-base font-bold text-abyss">
+                  <div className="rounded-xl border border-white/10 bg-[#060b1a]/80 p-4">
+                    <p className="text-xs font-medium text-[#99a1af]">Phone Number</p>
+                    <p className="mt-1 text-base font-bold text-white">
                       {profile?.phone_number || 'Not set'}
                     </p>
                   </div>
@@ -514,13 +514,13 @@ function LecturerDashboard() {
 
         {/* SECTION 3: DEDICATED ASSIGNED STUDENTS TABLE */}
         {activeSection === 'students' && (
-          <section className="rounded-2xl border border-mist bg-white p-6 shadow-sm">
+          <section className="rounded-2xl border border-white/10 bg-[#101828]/85 backdrop-blur-md p-6 shadow-sm">
             <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
               <div>
-                <h2 className="text-xl font-bold text-abyss">
+                <h2 className="text-xl font-bold text-white">
                   {role === 'coordinator' ? 'All Student Records' : 'Assigned Student Records'}
                 </h2>
-                <p className="text-sm text-ocean/65">
+                <p className="text-sm text-[#99a1af]">
                   Select any student to view their attendance, reports, and review weekly logbooks.
                 </p>
               </div>
@@ -529,7 +529,7 @@ function LecturerDashboard() {
                 type="button"
                 onClick={handleExportCSV}
                 disabled={filteredStudents.length === 0}
-                className="inline-flex items-center gap-2 rounded-xl border border-mist bg-mist/30 px-4 py-2 text-xs font-semibold text-ocean transition hover:bg-mist/60 disabled:opacity-50"
+                className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-[#1e2939]/60 px-4 py-2 text-xs font-semibold text-[#8ec5ff] transition hover:bg-[#1e2939] disabled:opacity-50"
               >
                 Export CSV Report
               </button>
@@ -541,7 +541,7 @@ function LecturerDashboard() {
                 placeholder="Search by student name, Reg No., or workplace..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full max-w-sm rounded-xl border border-mist bg-mist-light px-4 py-2.5 text-sm text-abyss placeholder-ocean/40 focus:border-cyan-accent focus:bg-white focus:outline-none"
+                className="w-full max-w-sm rounded-xl border border-white/10 bg-[#060b1a]/80 px-4 py-2.5 text-sm text-white placeholder-[#6a7282] focus:border-[#3b82f6] focus:bg-[#101828]/85 backdrop-blur-md focus:outline-none"
               />
 
               <div className="flex flex-wrap gap-2">
@@ -559,8 +559,8 @@ function LecturerDashboard() {
                     onClick={() => setFilterMode(tab.id)}
                     className={`rounded-lg px-3.5 py-2 text-xs font-semibold transition ${
                       filterMode === tab.id
-                        ? 'bg-ocean text-white'
-                        : 'border border-mist bg-white text-ocean/80 hover:bg-mist-light'
+                        ? 'bg-[#155dfc] text-white'
+                        : 'border border-white/10 bg-[#101828]/85 backdrop-blur-md text-[#d1d5dc] hover:bg-[#060b1a]/80'
                     }`}
                   >
                     {tab.label}
@@ -570,16 +570,16 @@ function LecturerDashboard() {
             </div>
 
             {loading ? (
-              <p className="text-sm text-ocean/65">Loading student records...</p>
+              <p className="text-sm text-[#99a1af]">Loading student records...</p>
             ) : filteredStudents.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-mist bg-mist-light p-8 text-center text-sm text-ocean/65">
+              <div className="rounded-xl border border-dashed border-white/10 bg-[#060b1a]/80 p-8 text-center text-sm text-[#99a1af]">
                 No student records match your current filter.
               </div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm">
                   <thead>
-                    <tr className="border-b border-mist text-xs uppercase tracking-wider text-ocean/65">
+                    <tr className="border-b border-white/10 text-xs uppercase tracking-wider text-[#99a1af]">
                       <th className="pb-3">Student</th>
                       <th className="pb-3">Place of Internship</th>
                       <th className="pb-3">Attendance</th>
@@ -591,42 +591,42 @@ function LecturerDashboard() {
                     {filteredStudents.map((student) => (
                       <tr
                         key={student.id}
-                        className="border-b border-mist/50 transition hover:bg-mist-light last:border-0"
+                        className="border-b border-white/10 transition hover:bg-[#060b1a]/80 last:border-0"
                       >
                         <td className="py-3.5 pr-4">
-                          <p className="font-bold text-abyss">{student.full_name}</p>
-                          <p className="text-xs text-ocean/65">
+                          <p className="font-bold text-white">{student.full_name}</p>
+                          <p className="text-xs text-[#99a1af]">
                             {student.student_id_number || `@${student.username}`}
                             {student.major ? ` • ${student.major}` : ''}
                           </p>
                         </td>
 
                         <td className="py-3.5 pr-4">
-                          <p className="font-medium text-abyss">
+                          <p className="font-medium text-white">
                             {student.placement_company || 'Not assigned'}
                           </p>
                           {student.duration_days ? (
                             <div className="mt-1 flex items-center gap-2">
-                              <div className="h-1.5 w-24 overflow-hidden rounded-full bg-mist/60">
+                              <div className="h-1.5 w-24 overflow-hidden rounded-full bg-[#1e2939]">
                                 <div
-                                  className="h-full rounded-full bg-gradient-to-r from-ocean to-cyan-accent"
+                                  className="h-full rounded-full bg-gradient-to-r from-[#155dfc] to-[#51a2ff]"
                                   style={{ width: `${student.placement_progress ?? 0}%` }}
                                 />
                               </div>
-                              <span className="text-[11px] text-ocean/65">
+                              <span className="text-[11px] text-[#99a1af]">
                                 Day {student.days_elapsed}/{student.duration_days}
                               </span>
                             </div>
                           ) : (
-                            <span className="text-xs text-terracotta">No dates set</span>
+                            <span className="text-xs text-[#51a2ff]">No dates set</span>
                           )}
                         </td>
 
                         <td className="py-3.5 pr-4">
-                          <p className="font-semibold text-abyss">
+                          <p className="font-semibold text-white">
                             {student.attendance_count} days
                           </p>
-                          <p className="text-xs text-ocean/65">
+                          <p className="text-xs text-[#99a1af]">
                             {student.verified_count} GPS verified
                           </p>
                         </td>
@@ -635,10 +635,10 @@ function LecturerDashboard() {
                           <span
                             className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                               student.pending_logbooks > 0
-                                ? 'bg-mist/50 text-ocean'
+                                ? 'bg-[#1e2939] text-[#8ec5ff]'
                                 : student.total_logbooks > 0
-                                ? 'bg-mist/60 text-ocean'
-                                : 'border border-mist bg-white text-ocean/65'
+                                ? 'bg-[#1e2939] text-[#8ec5ff]'
+                                : 'border border-white/10 bg-[#101828]/85 backdrop-blur-md text-[#99a1af]'
                             }`}
                           >
                             {student.logbook_status}
@@ -648,7 +648,7 @@ function LecturerDashboard() {
                         <td className="py-3.5 text-right">
                           <Link
                             to={`/lecturer/student/${student.id}`}
-                            className="inline-flex items-center gap-1 rounded-lg bg-ocean px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-abyss"
+                            className="inline-flex items-center gap-1 rounded-lg bg-[#155dfc] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#05df72] hover:text-[#060b1a] hover:shadow-[0_0_16px_rgba(5,223,114,0.35)]"
                           >
                             Inspect →
                           </Link>
@@ -664,23 +664,23 @@ function LecturerDashboard() {
 
         {/* SECTION 4: DEDICATED SEND ANNOUNCEMENT */}
         {activeSection === 'broadcast' && (
-          <section className="rounded-2xl border border-mist bg-white p-6 shadow-sm">
-            <h2 className="text-xl font-bold text-abyss">
+          <section className="rounded-2xl border border-white/10 bg-[#101828]/85 backdrop-blur-md p-6 shadow-sm">
+            <h2 className="text-xl font-bold text-white">
               Send Announcement to Students
             </h2>
-            <p className="mt-1 text-sm text-ocean/65">
+            <p className="mt-1 text-sm text-[#99a1af]">
               Post site visit schedules, reminders, or important notices.
             </p>
 
             {annFeedback && (
-              <div className="mt-4 rounded-xl border border-mist bg-mist-light p-3 text-sm font-semibold text-abyss">
+              <div className="mt-4 rounded-xl border border-white/10 bg-[#060b1a]/80 p-3 text-sm font-semibold text-white">
                 {annFeedback}
               </div>
             )}
 
             <form onSubmit={handleBroadcast} className="mt-5 space-y-4">
               <div>
-                <label className="mb-1.5 block text-xs font-bold text-abyss">
+                <label className="mb-1.5 block text-xs font-bold text-white">
                   Title
                 </label>
                 <input
@@ -689,12 +689,12 @@ function LecturerDashboard() {
                   value={annTitle}
                   onChange={(e) => setAnnTitle(e.target.value)}
                   required
-                  className="w-full rounded-xl border border-mist bg-mist-light px-4 py-2.5 text-sm text-abyss focus:border-cyan-accent focus:bg-white focus:outline-none"
+                  className="w-full rounded-xl border border-white/10 bg-[#060b1a]/80 px-4 py-2.5 text-sm text-white focus:border-[#3b82f6] focus:bg-[#101828]/85 backdrop-blur-md focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-bold text-abyss">
+                <label className="mb-1.5 block text-xs font-bold text-white">
                   Message
                 </label>
                 <textarea
@@ -703,14 +703,14 @@ function LecturerDashboard() {
                   onChange={(e) => setAnnMessage(e.target.value)}
                   rows={4}
                   required
-                  className="w-full rounded-xl border border-mist bg-mist-light px-4 py-2.5 text-sm text-abyss focus:border-cyan-accent focus:bg-white focus:outline-none"
+                  className="w-full rounded-xl border border-white/10 bg-[#060b1a]/80 px-4 py-2.5 text-sm text-white focus:border-[#3b82f6] focus:bg-[#101828]/85 backdrop-blur-md focus:outline-none"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={postingAnn}
-                className="rounded-xl bg-terracotta px-6 py-2.5 text-sm font-bold text-white transition hover:bg-terracotta/90 disabled:opacity-50"
+                className="rounded-xl bg-[#155dfc] px-6 py-2.5 text-sm font-bold text-white transition hover:bg-[#05df72] hover:text-[#060b1a] hover:shadow-[0_0_16px_rgba(5,223,114,0.35)] disabled:opacity-50"
               >
                 {postingAnn ? 'Publishing...' : 'Publish Announcement'}
               </button>

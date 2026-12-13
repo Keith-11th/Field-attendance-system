@@ -130,18 +130,18 @@ function StudentDashboard() {
     <PortalLayout pageTitle="Student Dashboard">
       <div className="space-y-6">
         {/* Welcome Header Banner */}
-        <section className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-abyss via-ocean to-abyss p-6 text-white shadow-md">
-          <div className="pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full bg-cyan-accent/20 blur-2xl" />
+        <section className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#0a1020]/95 via-[#101828]/95 to-[#0b1b3a]/95 border border-white/10 p-6 text-white shadow-md">
+          <div className="pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full bg-[#155dfc]/20 blur-2xl" />
           <div className="relative z-10 flex flex-wrap items-center justify-between gap-4">
             <div>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-accent/50 bg-cyan-accent/20 px-3 py-0.5 text-xs font-semibold text-mist">
-                <span className="h-1.5 w-1.5 rounded-full bg-terracotta" />
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#3b82f6]/40 bg-[#155dfc]/20 px-3 py-0.5 text-xs font-semibold text-[#d1d5dc]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#155dfc]" />
                 Student Attachment Portal
               </span>
               <h1 className="mt-2 text-2xl font-extrabold tracking-tight sm:text-3xl">
                 Welcome, {displayName}
               </h1>
-              <p className="mt-1 text-sm text-mist">
+              <p className="mt-1 text-sm text-[#d1d5dc]">
                 {placement
                   ? `${placement.company_name}${placement.address ? ` • ${placement.address}` : ''}`
                   : 'No internship placement assigned yet'}
@@ -150,10 +150,10 @@ function StudentDashboard() {
 
             {profile?.student_id_number && (
               <div className="rounded-xl border border-white/15 bg-white/10 px-4 py-2.5 text-right backdrop-blur-sm">
-                <p className="text-[11px] uppercase tracking-wider text-mist">
+                <p className="text-[11px] uppercase tracking-wider text-[#d1d5dc]">
                   Student Reg No.
                 </p>
-                <p className="text-sm font-bold text-mist">
+                <p className="text-sm font-bold text-[#d1d5dc]">
                   {profile.student_id_number}
                 </p>
               </div>
@@ -162,21 +162,21 @@ function StudentDashboard() {
         </section>
 
         {/* Student Biodata Card */}
-        <section className="rounded-2xl border border-mist bg-white p-6 shadow-sm">
+        <section className="rounded-2xl border border-white/10 bg-[#101828]/85 backdrop-blur-md p-6 shadow-sm">
           <div className="mb-4 flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-mist-light text-terracotta">
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#060b1a]/80 text-[#51a2ff]">
                 <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                 </svg>
               </div>
-              <h2 className="text-base font-bold text-abyss">Student Biodata</h2>
+              <h2 className="text-base font-bold text-white">Student Biodata</h2>
             </div>
 
             <button
               type="button"
               onClick={() => setEditingBio(!editingBio)}
-              className="rounded-lg border border-mist bg-mist/25 px-3 py-1.5 text-xs font-semibold text-terracotta transition hover:bg-mist/60"
+              className="rounded-lg border border-white/10 bg-[#1e2939]/50 px-3 py-1.5 text-xs font-semibold text-[#51a2ff] transition hover:bg-[#1e2939]"
             >
               {editingBio ? 'Cancel' : 'Edit Biodata'}
             </button>
@@ -185,7 +185,7 @@ function StudentDashboard() {
           {editingBio ? (
             <form onSubmit={handleSaveBiodata} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               <div>
-                <label className="mb-1 block text-xs font-semibold text-abyss">
+                <label className="mb-1 block text-xs font-semibold text-white">
                   Full Name
                 </label>
                 <input
@@ -193,12 +193,12 @@ function StudentDashboard() {
                   value={bioForm.full_name}
                   onChange={(e) => setBioForm({ ...bioForm, full_name: e.target.value })}
                   placeholder="e.g., Keith Kamau"
-                  className="w-full rounded-xl border border-mist bg-mist-light px-3 py-2 text-sm text-abyss focus:border-cyan-accent focus:bg-white focus:outline-none"
+                  className="w-full rounded-xl border border-white/10 bg-[#060b1a]/80 px-3 py-2 text-sm text-white focus:border-[#3b82f6] focus:bg-[#101828]/85 backdrop-blur-md focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-semibold text-abyss">
+                <label className="mb-1 block text-xs font-semibold text-white">
                   Student Reg No.
                 </label>
                 <input
@@ -208,12 +208,12 @@ function StudentDashboard() {
                     setBioForm({ ...bioForm, student_id_number: e.target.value })
                   }
                   placeholder="e.g., CS/2023/0418"
-                  className="w-full rounded-xl border border-mist bg-mist-light px-3 py-2 text-sm text-abyss focus:border-cyan-accent focus:bg-white focus:outline-none"
+                  className="w-full rounded-xl border border-white/10 bg-[#060b1a]/80 px-3 py-2 text-sm text-white focus:border-[#3b82f6] focus:bg-[#101828]/85 backdrop-blur-md focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-semibold text-abyss">
+                <label className="mb-1 block text-xs font-semibold text-white">
                   Major / Program
                 </label>
                 <input
@@ -221,18 +221,18 @@ function StudentDashboard() {
                   value={bioForm.major}
                   onChange={(e) => setBioForm({ ...bioForm, major: e.target.value })}
                   placeholder="e.g., BSc. Computer Science"
-                  className="w-full rounded-xl border border-mist bg-mist-light px-3 py-2 text-sm text-abyss focus:border-cyan-accent focus:bg-white focus:outline-none"
+                  className="w-full rounded-xl border border-white/10 bg-[#060b1a]/80 px-3 py-2 text-sm text-white focus:border-[#3b82f6] focus:bg-[#101828]/85 backdrop-blur-md focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-semibold text-abyss">
+                <label className="mb-1 block text-xs font-semibold text-white">
                   Year of Study
                 </label>
                 <select
                   value={bioForm.year_of_study}
                   onChange={(e) => setBioForm({ ...bioForm, year_of_study: e.target.value })}
-                  className="w-full rounded-xl border border-mist bg-mist-light px-3 py-2 text-sm text-abyss focus:border-cyan-accent focus:bg-white focus:outline-none"
+                  className="w-full rounded-xl border border-white/10 bg-[#060b1a]/80 px-3 py-2 text-sm text-white focus:border-[#3b82f6] focus:bg-[#101828]/85 backdrop-blur-md focus:outline-none"
                 >
                   <option value="">Select year</option>
                   <option value="1">Year 1</option>
@@ -244,13 +244,13 @@ function StudentDashboard() {
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-semibold text-abyss">
+                <label className="mb-1 block text-xs font-semibold text-white">
                   Semester
                 </label>
                 <select
                   value={bioForm.semester}
                   onChange={(e) => setBioForm({ ...bioForm, semester: e.target.value })}
-                  className="w-full rounded-xl border border-mist bg-mist-light px-3 py-2 text-sm text-abyss focus:border-cyan-accent focus:bg-white focus:outline-none"
+                  className="w-full rounded-xl border border-white/10 bg-[#060b1a]/80 px-3 py-2 text-sm text-white focus:border-[#3b82f6] focus:bg-[#101828]/85 backdrop-blur-md focus:outline-none"
                 >
                   <option value="">Select semester</option>
                   <option value="Semester 1">Semester 1</option>
@@ -263,7 +263,7 @@ function StudentDashboard() {
                 <button
                   type="submit"
                   disabled={savingBio}
-                  className="w-full rounded-xl bg-ocean px-4 py-2 text-sm font-semibold text-white transition hover:bg-abyss disabled:opacity-50"
+                  className="w-full rounded-xl bg-[#155dfc] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#05df72] hover:text-[#060b1a] hover:shadow-[0_0_16px_rgba(5,223,114,0.35)] disabled:opacity-50"
                 >
                   {savingBio ? 'Saving...' : 'Save Biodata'}
                 </button>
@@ -271,46 +271,46 @@ function StudentDashboard() {
             </form>
           ) : (
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              <div className="rounded-xl border border-mist/50 bg-mist-light p-3.5">
-                <p className="text-xs font-medium text-ocean/65">Student Name</p>
-                <p className="mt-1 text-sm font-bold text-abyss">{displayName}</p>
+              <div className="rounded-xl border border-white/10 bg-[#060b1a]/80 p-3.5">
+                <p className="text-xs font-medium text-[#99a1af]">Student Name</p>
+                <p className="mt-1 text-sm font-bold text-white">{displayName}</p>
               </div>
 
-              <div className="rounded-xl border border-mist/50 bg-mist-light p-3.5">
-                <p className="text-xs font-medium text-ocean/65">Major</p>
-                <p className="mt-1 text-sm font-bold text-abyss">
+              <div className="rounded-xl border border-white/10 bg-[#060b1a]/80 p-3.5">
+                <p className="text-xs font-medium text-[#99a1af]">Major</p>
+                <p className="mt-1 text-sm font-bold text-white">
                   {profile?.major || 'Not specified'}
                 </p>
               </div>
 
-              <div className="rounded-xl border border-mist/50 bg-mist-light p-3.5">
-                <p className="text-xs font-medium text-ocean/65">Year of Study & Semester</p>
-                <p className="mt-1 text-sm font-bold text-abyss">
+              <div className="rounded-xl border border-white/10 bg-[#060b1a]/80 p-3.5">
+                <p className="text-xs font-medium text-[#99a1af]">Year of Study & Semester</p>
+                <p className="mt-1 text-sm font-bold text-white">
                   {profile?.year_of_study ? `Year ${profile.year_of_study}` : 'Year not set'}
                   {profile?.semester ? ` • ${profile.semester}` : ''}
                 </p>
               </div>
 
-              <div className="rounded-xl border border-mist/50 bg-mist-light p-3.5">
-                <p className="text-xs font-medium text-ocean/65">Place of Internship</p>
-                <p className="mt-1 text-sm font-bold text-abyss">
+              <div className="rounded-xl border border-white/10 bg-[#060b1a]/80 p-3.5">
+                <p className="text-xs font-medium text-[#99a1af]">Place of Internship</p>
+                <p className="mt-1 text-sm font-bold text-white">
                   {placement?.company_name || 'Not assigned yet'}
                 </p>
                 {placement?.address && (
-                  <p className="mt-0.5 text-xs text-ocean/65">{placement.address}</p>
+                  <p className="mt-0.5 text-xs text-[#99a1af]">{placement.address}</p>
                 )}
               </div>
 
-              <div className="rounded-xl border border-mist/50 bg-mist-light p-3.5">
-                <p className="text-xs font-medium text-ocean/65">Department</p>
-                <p className="mt-1 text-sm font-bold text-abyss">
+              <div className="rounded-xl border border-white/10 bg-[#060b1a]/80 p-3.5">
+                <p className="text-xs font-medium text-[#99a1af]">Department</p>
+                <p className="mt-1 text-sm font-bold text-white">
                   {profile?.department_name || 'Not assigned'}
                 </p>
               </div>
 
-              <div className="rounded-xl border border-mist/50 bg-mist-light p-3.5">
-                <p className="text-xs font-medium text-ocean/65">University Supervisor</p>
-                <p className="mt-1 text-sm font-bold text-abyss">
+              <div className="rounded-xl border border-white/10 bg-[#060b1a]/80 p-3.5">
+                <p className="text-xs font-medium text-[#99a1af]">University Supervisor</p>
+                <p className="mt-1 text-sm font-bold text-white">
                   {profile?.supervisor_name || 'Not assigned'}
                 </p>
               </div>
@@ -319,63 +319,63 @@ function StudentDashboard() {
         </section>
 
         {/* Internship Timeline & Duration Summary */}
-        <section className="rounded-2xl border border-mist bg-white p-6 shadow-sm">
+        <section className="rounded-2xl border border-white/10 bg-[#101828]/85 backdrop-blur-md p-6 shadow-sm">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-base font-bold text-abyss">
+            <h2 className="text-base font-bold text-white">
               Internship Schedule & Progress
             </h2>
             {placement?.duration_days && (
-              <span className="rounded-full bg-mist/50 px-3 py-1 text-xs font-bold text-ocean">
+              <span className="rounded-full bg-[#1e2939] px-3 py-1 text-xs font-bold text-[#8ec5ff]">
                 {placement.progress_percent}% Completed
               </span>
             )}
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="rounded-xl border border-mist bg-white p-4">
-              <p className="text-xs font-semibold uppercase tracking-wider text-ocean/65">
+            <div className="rounded-xl border border-white/10 bg-[#101828]/85 backdrop-blur-md p-4">
+              <p className="text-xs font-semibold uppercase tracking-wider text-[#99a1af]">
                 Start Date
               </p>
-              <p className="mt-1.5 text-lg font-bold text-abyss">
+              <p className="mt-1.5 text-lg font-bold text-white">
                 {formatDate(placement?.start_date)}
               </p>
             </div>
 
-            <div className="rounded-xl border border-mist bg-white p-4">
-              <p className="text-xs font-semibold uppercase tracking-wider text-ocean/65">
+            <div className="rounded-xl border border-white/10 bg-[#101828]/85 backdrop-blur-md p-4">
+              <p className="text-xs font-semibold uppercase tracking-wider text-[#99a1af]">
                 End Date
               </p>
-              <p className="mt-1.5 text-lg font-bold text-abyss">
+              <p className="mt-1.5 text-lg font-bold text-white">
                 {formatDate(placement?.end_date)}
               </p>
             </div>
 
-            <div className="rounded-xl border border-mist bg-white p-4">
-              <p className="text-xs font-semibold uppercase tracking-wider text-ocean/65">
+            <div className="rounded-xl border border-white/10 bg-[#101828]/85 backdrop-blur-md p-4">
+              <p className="text-xs font-semibold uppercase tracking-wider text-[#99a1af]">
                 Duration
               </p>
-              <p className="mt-1.5 text-lg font-bold text-terracotta">
+              <p className="mt-1.5 text-lg font-bold text-[#51a2ff]">
                 {placement?.duration_days
                   ? `${placement.duration_weeks} weeks`
                   : 'Not set'}
               </p>
               {placement?.duration_days && (
-                <p className="text-xs text-ocean/65">
+                <p className="text-xs text-[#99a1af]">
                   {placement.duration_days} total days
                 </p>
               )}
             </div>
 
-            <div className="rounded-xl border border-cyan-accent/40 bg-mist/30 p-4">
-              <p className="text-xs font-semibold uppercase tracking-wider text-terracotta">
+            <div className="rounded-xl border border-[#3b82f6]/35 bg-[#1e2939]/60 p-4">
+              <p className="text-xs font-semibold uppercase tracking-wider text-[#51a2ff]">
                 Days of Internship
               </p>
-              <p className="mt-1.5 text-lg font-bold text-abyss">
+              <p className="mt-1.5 text-lg font-bold text-white">
                 {placement?.days_elapsed !== null && placement?.days_elapsed !== undefined
                   ? `Day ${placement.days_elapsed} of ${placement.duration_days}`
                   : `${recentAttendance.length} logged`}
               </p>
-              <p className="text-xs text-ocean/80">
+              <p className="text-xs text-[#d1d5dc]">
                 {placement?.days_remaining !== null && placement?.days_remaining !== undefined
                   ? `${placement.days_remaining} days left • ${recentAttendance.length} attended`
                   : `${recentAttendance.length} attendance days recorded`}
@@ -386,13 +386,13 @@ function StudentDashboard() {
           {/* Progress Bar */}
           {placement?.duration_days && (
             <div className="mt-5">
-              <div className="h-2.5 w-full overflow-hidden rounded-full bg-mist/60">
+              <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#1e2939]">
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-ocean to-cyan-accent transition-all duration-500"
+                  className="h-full rounded-full bg-gradient-to-r from-[#155dfc] via-[#3b82f6] to-[#05df72] transition-all duration-500"
                   style={{ width: `${placement.progress_percent}%` }}
                 />
               </div>
-              <div className="mt-1.5 flex justify-between text-xs text-ocean/65">
+              <div className="mt-1.5 flex justify-between text-xs text-[#99a1af]">
                 <span>Started {formatDate(placement.start_date)}</span>
                 <span>Ends {formatDate(placement.end_date)}</span>
               </div>
@@ -406,25 +406,25 @@ function StudentDashboard() {
             <ClockInOut onStatusChange={fetchAttendance} />
           </div>
 
-          <div className="rounded-2xl border border-mist bg-white p-6 shadow-sm lg:col-span-3">
+          <div className="rounded-2xl border border-white/10 bg-[#101828]/85 backdrop-blur-md p-6 shadow-sm lg:col-span-3">
             <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-base font-bold text-abyss">Recent Attendance</h2>
-              <span className="rounded-full bg-mist-light px-2.5 py-0.5 text-xs font-semibold text-terracotta">
+              <h2 className="text-base font-bold text-white">Recent Attendance</h2>
+              <span className="rounded-full bg-[#060b1a]/80 px-2.5 py-0.5 text-xs font-semibold text-[#51a2ff]">
                 {recentAttendance.length} records
               </span>
             </div>
 
             {loading ? (
-              <p className="text-sm text-ocean/65">Loading attendance...</p>
+              <p className="text-sm text-[#99a1af]">Loading attendance...</p>
             ) : recentAttendance.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-mist bg-mist-light p-6 text-center text-sm text-ocean/65">
+              <div className="rounded-xl border border-dashed border-white/10 bg-[#060b1a]/80 p-6 text-center text-sm text-[#99a1af]">
                 No attendance records yet. Use <strong>Clock In</strong> on the left to log your first day.
               </div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm">
                   <thead>
-                    <tr className="border-b border-mist text-xs uppercase tracking-wider text-ocean/65">
+                    <tr className="border-b border-white/10 text-xs uppercase tracking-wider text-[#99a1af]">
                       <th className="pb-2.5">Date</th>
                       <th className="pb-2.5">Status</th>
                       <th className="pb-2.5">Hours</th>
@@ -435,21 +435,21 @@ function StudentDashboard() {
                     {recentAttendance.map((record) => (
                       <tr
                         key={record.id}
-                        className="border-b border-mist/50 last:border-0"
+                        className="border-b border-white/10 last:border-0"
                       >
-                        <td className="py-3 font-medium text-abyss">
+                        <td className="py-3 font-medium text-white">
                           {formatDate(record.date)}
                         </td>
-                        <td className="py-3 text-ocean">{record.status}</td>
-                        <td className="py-3 text-ocean">
+                        <td className="py-3 text-[#8ec5ff]">{record.status}</td>
+                        <td className="py-3 text-[#8ec5ff]">
                           {record.hours_worked !== null ? `${record.hours_worked}h` : 'In progress'}
                         </td>
                         <td className="py-3 text-right">
                           <span
                             className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                               record.is_verified
-                                ? 'bg-mist/60 text-ocean'
-                                : 'bg-mist/50 text-ocean'
+                                ? 'border border-[#05df72]/35 bg-[#05df72]/15 text-[#05df72]'
+                                : 'border border-white/10 bg-[#1e2939] text-[#99a1af]'
                             }`}
                           >
                             {record.is_verified

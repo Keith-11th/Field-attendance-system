@@ -158,13 +158,13 @@ function PortalLayout({ children, pageTitle }: PortalLayoutProps) {
     <div className="flex h-full flex-col justify-between bg-abyss text-white">
       <div>
         {/* Brand Header */}
-        <div className="flex items-center justify-between border-b border-ocean px-5 py-5">
+        <div className="flex items-center justify-between border-b border-white/10 px-5 py-5">
           <Link
             to={homePath}
             onClick={() => setMobileOpen(false)}
             className="flex items-center gap-3"
           >
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-terracotta text-white shadow-md shadow-terracotta/25">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#155dfc] text-white shadow-md shadow-terracotta/25">
               <svg
                 className="h-5 w-5"
                 fill="none"
@@ -188,7 +188,7 @@ function PortalLayout({ children, pageTitle }: PortalLayoutProps) {
               <p className="text-base font-extrabold tracking-tight text-white">
                 FieldTrack
               </p>
-              <span className="inline-block rounded bg-cyan-accent/20 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-mist">
+              <span className="inline-block rounded bg-[#155dfc]/20 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#d1d5dc]">
                 {roleBadge} Portal
               </span>
             </div>
@@ -197,7 +197,7 @@ function PortalLayout({ children, pageTitle }: PortalLayoutProps) {
           <button
             type="button"
             onClick={() => setMobileOpen(false)}
-            className="rounded-lg p-1 text-mist hover:bg-ocean lg:hidden"
+            className="rounded-lg p-1 text-[#d1d5dc] hover:bg-[#1e2939] lg:hidden"
             aria-label="Close navigation menu"
           >
             ✕
@@ -206,22 +206,22 @@ function PortalLayout({ children, pageTitle }: PortalLayoutProps) {
 
         {/* Left Dropdown Navigation Menu */}
         <div className="space-y-2 px-3 py-5">
-          <p className="px-2.5 text-[11px] font-bold uppercase tracking-wider text-mist/80">
+          <p className="px-2.5 text-[11px] font-bold uppercase tracking-wider text-[#99a1af]">
             Quick Access
           </p>
 
           {menuGroups.map((group) => {
             const isOpen = openGroups[group.id] ?? true;
             return (
-              <div key={group.id} className="rounded-xl bg-ocean/60">
+              <div key={group.id} className="rounded-xl bg-[#101828]/70">
                 <button
                   type="button"
                   onClick={() => toggleGroup(group.id)}
-                  className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-xs font-bold uppercase tracking-wider text-mist transition hover:bg-ocean"
+                  className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-xs font-bold uppercase tracking-wider text-[#d1d5dc] transition hover:bg-[#1e2939]"
                 >
                   <span>{group.label}</span>
                   <svg
-                    className={`h-4 w-4 text-mist transition-transform ${
+                    className={`h-4 w-4 text-[#d1d5dc] transition-transform ${
                       isOpen ? 'rotate-180' : ''
                     }`}
                     fill="none"
@@ -245,13 +245,15 @@ function PortalLayout({ children, pageTitle }: PortalLayoutProps) {
                           onClick={() => setMobileOpen(false)}
                           className={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition ${
                             isActive
-                              ? 'bg-terracotta font-bold text-white shadow-sm'
-                              : 'text-mist hover:bg-ocean hover:text-white'
+                              ? 'bg-[#155dfc] font-semibold text-white shadow-md shadow-[#155dfc]/30 shadow-sm'
+                              : 'text-[#d1d5dc] hover:bg-[#1e2939] hover:text-white'
                           }`}
                         >
                           <span
                             className={`h-1.5 w-1.5 rounded-full ${
-                              isActive ? 'bg-abyss' : 'bg-terracotta/70'
+                              isActive
+                                ? 'bg-[#05df72] shadow-[0_0_8px_#05df72]'
+                                : 'bg-cyan-accent/70'
                             }`}
                           />
                           {item.label}
@@ -268,33 +270,34 @@ function PortalLayout({ children, pageTitle }: PortalLayoutProps) {
 
       {/* Bottom Encouragement Card + User Footer */}
       <div className="space-y-4 p-4">
-        <div className="rounded-xl border border-cyan-accent/40 bg-ocean/90 p-3.5">
+        <div className="rounded-xl border border-[#05df72]/30 bg-[#0a1020]/85 p-3.5">
           <div className="mb-1.5 flex items-center justify-between">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-mist">
+            <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#05df72]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#05df72]" />
               Daily Encouragement
             </span>
             <button
               type="button"
               onClick={() => setNoteIndex((prev) => (prev + 1) % notes.length)}
-              className="text-[10px] font-semibold text-mist hover:text-mist"
+              className="text-[10px] font-semibold text-cyan-accent transition hover:text-white"
             >
               Next →
             </button>
           </div>
-          <p className="text-xs leading-relaxed text-mist">
+          <p className="text-xs leading-relaxed text-[#d1d5dc]">
             “{notes[noteIndex]}”
           </p>
         </div>
 
-        <div className="flex items-center justify-between border-t border-ocean pt-3">
+        <div className="flex items-center justify-between border-t border-white/10 pt-3">
           <div className="min-w-0">
             <p className="truncate text-xs font-bold text-white">{username}</p>
-            <p className="text-[11px] text-mist/80">{roleBadge}</p>
+            <p className="text-[11px] text-[#99a1af]">{roleBadge}</p>
           </div>
           <button
             type="button"
             onClick={handleLogout}
-            className="rounded-lg border border-cyan-accent/60 px-3 py-1.5 text-xs font-semibold text-mist transition hover:bg-terracotta hover:text-white"
+            className="rounded-lg border border-white/15 px-3 py-1.5 text-xs font-semibold text-[#d1d5dc] transition hover:border-[#05df72] hover:bg-[#05df72] hover:text-[#060b1a] hover:shadow-[0_0_16px_rgba(5,223,114,0.35)]"
           >
             Logout
           </button>
@@ -304,9 +307,13 @@ function PortalLayout({ children, pageTitle }: PortalLayoutProps) {
   );
 
   return (
-    <div className="flex min-h-screen bg-mist-light">
+    <div className="relative flex min-h-screen bg-[#060b1a]/80">
+      {/* Portfolio-style ambient blurred cosmic orbs */}
+      <div className="pointer-events-none fixed -top-32 left-48 h-96 w-96 rounded-full bg-[#155dfc]/20 blur-[120px]" />
+      <div className="pointer-events-none fixed right-0 bottom-0 h-96 w-96 rounded-full bg-[#05df72]/10 blur-[130px]" />
+
       {/* Desktop Left Sidebar */}
-      <aside className="hidden w-64 shrink-0 lg:block">
+      <aside className="relative z-10 hidden w-64 shrink-0 border-r border-white/10 lg:block">
         <div className="sticky top-0 h-screen overflow-y-auto shadow-lg">
           {sidebarContent}
         </div>
@@ -324,14 +331,14 @@ function PortalLayout({ children, pageTitle }: PortalLayoutProps) {
       )}
 
       {/* Main Content Area */}
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="relative z-10 flex min-w-0 flex-1 flex-col">
         {/* Welcoming Top Bar */}
-        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-mist bg-white/95 px-6 py-3.5 backdrop-blur-sm">
+        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-white/10 bg-[#101828]/80 backdrop-blur-md px-6 py-3.5 backdrop-blur-sm">
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
-              className="rounded-lg border border-mist bg-mist-light p-2 text-abyss hover:bg-mist/60 lg:hidden"
+              className="rounded-lg border border-white/10 bg-[#060b1a]/80 p-2 text-white hover:bg-[#1e2939] lg:hidden"
               aria-label="Open navigation menu"
             >
               <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -339,17 +346,25 @@ function PortalLayout({ children, pageTitle }: PortalLayoutProps) {
               </svg>
             </button>
             <div>
-              <p className="text-xs font-semibold text-terracotta">
-                {getTimeGreeting()}, <span className="text-abyss">{username}</span> — welcome back!
+              <p className="text-xs font-semibold text-[#51a2ff]">
+                {getTimeGreeting()}, <span className="text-white">{username}</span> — welcome back!
               </p>
               {pageTitle && (
-                <h1 className="text-sm font-bold text-abyss">{pageTitle}</h1>
+                <h1 className="text-sm font-bold text-white">{pageTitle}</h1>
               )}
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
-            <span className="hidden rounded-full bg-mist/50 px-3 py-1 text-xs font-bold text-ocean sm:inline-block">
+          <div className="flex items-center gap-3">
+            <span className="hidden text-xs font-medium text-ink-muted md:inline-block">
+              {new Date().toLocaleDateString(undefined, {
+                weekday: 'short',
+                month: 'short',
+                day: 'numeric',
+                year: 'numeric',
+              })}
+            </span>
+            <span className="hidden rounded-full border border-white/10 bg-[#1e2939]/80 px-3 py-1 text-xs font-bold text-white sm:inline-block">
               {roleBadge}
             </span>
           </div>

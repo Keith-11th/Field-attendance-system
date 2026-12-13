@@ -7,9 +7,11 @@ from rest_framework_simplejwt.views import (
     TokenObtainPairView,
     TokenRefreshView,
 )
+from accounts.serializers import FullNameTokenObtainPairSerializer
 
 
 class ThrottledTokenObtainPairView(TokenObtainPairView):
+    serializer_class = FullNameTokenObtainPairSerializer
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = 'auth'
 

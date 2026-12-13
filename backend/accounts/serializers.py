@@ -1,10 +1,12 @@
 import os
+import re
 import secrets
 from django.conf import settings
 from django.contrib.auth.models import User
 from django.contrib.auth.password_validation import validate_password
 from django.utils.html import strip_tags
 from rest_framework import serializers
+from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 from .models import (
     Announcement,
     Attendance,
@@ -17,6 +19,7 @@ from .models import (
 
 ALLOWED_REPORT_EXTENSIONS = {'.pdf', '.doc', '.docx', '.txt', '.png', '.jpg', '.jpeg'}
 MAX_REPORT_SIZE_BYTES = 5 * 1024 * 1024  # 5 MB
+FULL_NAME_PATTERN = re.compile(r'^[A-Za-z]+(?: [A-Za-z]+)*$')
 
 
 def sanitize_text(value: str | None) -> str:
@@ -26,7 +29,22 @@ def sanitize_text(value: str | None) -> str:
     return strip_tags(str(value)).strip()
 
 
+class FullNameTokenObtainPairSerializer(TokenObtainPairSerializer):
+    """Allow case-insensitive login with full names containing spaces (e.g., 'Karl Chris Frank')."""
+
+    def validate(self, attrs):
+        raw_username = attrs.get(self.username_field, '')
+        normalized = ' '.join(str(raw_username).split())
+        matched_user = User.objects.filter(username__iexact=normalized).first()
+        if matched_user:
+            attrs[self.username_field] = matched_user.username
+        else:
+            attrs[self.username_field] = normalized
+        return super().validate(attrs)
+
+
 class RegisterSerializer(serializers.ModelSerializer):
+    username = serializers.CharField(max_length=150)
     password = serializers.CharField(write_only=True, min_length=8)
     role = serializers.ChoiceField(
         choices=UserProfile.ROLE_CHOICES,
@@ -41,9 +59,15 @@ class RegisterSerializer(serializers.ModelSerializer):
         fields = ['username', 'email', 'password', 'role', 'invite_code']
 
     def validate_username(self, value):
-        cleaned = sanitize_text(value)
-        if not cleaned:
-            raise serializers.ValidationError('Username cannot be empty.')
+        cleaned = ' '.join(sanitize_text(value).split())
+        if len(cleaned) < 2:
+            raise serializers.ValidationError('Please enter your full name (at least 2 letters).')
+        if not FULL_NAME_PATTERN.match(cleaned):
+            raise serializers.ValidationError(
+                'Full name may only contain letters and spaces (e.g., Karl Chris Frank).'
+            )
+        if User.objects.filter(username__iexact=cleaned).exists():
+            raise serializers.ValidationError('An account with this name already exists.')
         return cleaned
 
     def validate_password(self, value):
@@ -65,12 +89,13 @@ class RegisterSerializer(serializers.ModelSerializer):
     def create(self, validated_data):
         role = validated_data.pop('role', 'student')
         validated_data.pop('invite_code', None)
+        full_name = validated_data['username']
         user = User.objects.create_user(
-            username=validated_data['username'],
+            username=full_name,
             email=validated_data.get('email', '').strip(),
             password=validated_data['password'],
         )
-        UserProfile.objects.create(user=user, role=role)
+        UserProfile.objects.create(user=user, role=role, full_name=full_name)
         return user
 
 

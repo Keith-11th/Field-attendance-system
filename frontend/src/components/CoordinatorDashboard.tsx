@@ -275,29 +275,29 @@ function CoordinatorDashboard() {
       <div className="space-y-6">
         {/* Live News / Announcement Notification Banner (always visible when news exists on overview) */}
         {activeSection === 'overview' && showNotificationBanner && (
-          <section className="overflow-hidden rounded-2xl border border-terracotta/50 bg-white shadow-sm">
-            <div className="flex flex-wrap items-start justify-between gap-4 bg-mist/30 px-5 py-4">
+          <section className="overflow-hidden rounded-2xl border border-[#3b82f6]/40 bg-[#101828]/85 backdrop-blur-md shadow-sm">
+            <div className="flex flex-wrap items-start justify-between gap-4 bg-[#1e2939]/60 px-5 py-4">
               <div className="flex items-start gap-3">
-                <div className="relative mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-terracotta text-white shadow-sm">
+                <div className="relative mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#155dfc] text-white shadow-sm">
                   <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.2}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
                   </svg>
-                  <span className="absolute -top-1 -right-1 h-2.5 w-2.5 rounded-full bg-ocean ring-2 ring-white" />
+                  <span className="absolute -top-1 -right-1 h-2.5 w-2.5 rounded-full bg-[#155dfc] ring-2 ring-white" />
                 </div>
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded-full bg-abyss px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-mist">
+                    <span className="rounded-full bg-abyss px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#d1d5dc]">
                       Latest Announcement
                     </span>
-                    <span className="text-xs text-ocean/65">
+                    <span className="text-xs text-[#99a1af]">
                       {new Date(latestNews.created_at).toLocaleDateString()} • by{' '}
                       {latestNews.created_by_name}
                     </span>
                   </div>
-                  <h2 className="mt-1 text-sm font-bold text-abyss">
+                  <h2 className="mt-1 text-sm font-bold text-white">
                     {latestNews.title}
                   </h2>
-                  <p className="mt-0.5 text-xs text-ocean">
+                  <p className="mt-0.5 text-xs text-[#8ec5ff]">
                     {latestNews.message}
                   </p>
                 </div>
@@ -308,7 +308,7 @@ function CoordinatorDashboard() {
                   <button
                     type="button"
                     onClick={() => setShowAllNews(!showAllNews)}
-                    className="rounded-lg border border-mist bg-white px-3 py-1.5 text-xs font-semibold text-ocean hover:bg-mist-light"
+                    className="rounded-lg border border-white/10 bg-[#101828]/85 backdrop-blur-md px-3 py-1.5 text-xs font-semibold text-[#8ec5ff] hover:bg-[#060b1a]/80"
                   >
                     {showAllNews
                       ? 'Hide Earlier'
@@ -318,7 +318,7 @@ function CoordinatorDashboard() {
                 <button
                   type="button"
                   onClick={() => setShowNewsComposer(!showNewsComposer)}
-                  className="rounded-lg bg-ocean px-3 py-1.5 text-xs font-semibold text-white hover:bg-abyss"
+                  className="rounded-lg bg-[#155dfc] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#05df72] hover:text-[#060b1a] hover:shadow-[0_0_16px_rgba(5,223,114,0.35)]"
                 >
                   + Post News
                 </button>
@@ -326,7 +326,7 @@ function CoordinatorDashboard() {
                   type="button"
                   onClick={() => setDismissedNewsId(latestNews.id)}
                   aria-label="Dismiss notification"
-                  className="rounded-lg px-2 py-1.5 text-xs font-bold text-mist/80 hover:bg-mist/50 hover:text-abyss"
+                  className="rounded-lg px-2 py-1.5 text-xs font-bold text-ink-muted hover:bg-[#1e2939] hover:text-white"
                 >
                   ✕
                 </button>
@@ -334,16 +334,16 @@ function CoordinatorDashboard() {
             </div>
 
             {showAllNews && data && data.recent_announcements.length > 1 && (
-              <div className="divide-y divide-mist/50 border-t border-mist bg-white px-5 py-3">
+              <div className="divide-y divide-white/10 border-t border-white/10 bg-[#101828]/85 backdrop-blur-md px-5 py-3">
                 {data.recent_announcements.slice(1).map((item) => (
                   <div key={item.id} className="py-2.5">
                     <div className="flex items-center justify-between text-xs">
-                      <span className="font-bold text-abyss">{item.title}</span>
-                      <span className="text-mist/80">
+                      <span className="font-bold text-white">{item.title}</span>
+                      <span className="text-ink-muted">
                         {new Date(item.created_at).toLocaleDateString()}
                       </span>
                     </div>
-                    <p className="mt-0.5 text-xs text-ocean/80">{item.message}</p>
+                    <p className="mt-0.5 text-xs text-[#d1d5dc]">{item.message}</p>
                   </div>
                 ))}
               </div>
@@ -354,16 +354,16 @@ function CoordinatorDashboard() {
         {showNewsComposer && (
           <form
             onSubmit={handlePublishNews}
-            className="rounded-2xl border border-mist bg-white p-5 shadow-sm"
+            className="rounded-2xl border border-white/10 bg-[#101828]/85 backdrop-blur-md p-5 shadow-sm"
           >
             <div className="mb-3 flex items-center justify-between">
-              <h2 className="text-sm font-bold text-abyss">
+              <h2 className="text-sm font-bold text-white">
                 Broadcast News / Announcement
               </h2>
               <button
                 type="button"
                 onClick={() => setShowNewsComposer(false)}
-                className="text-xs font-semibold text-terracotta hover:underline"
+                className="text-xs font-semibold text-[#51a2ff] hover:underline"
               >
                 Close
               </button>
@@ -375,7 +375,7 @@ function CoordinatorDashboard() {
                 value={newsTitle}
                 onChange={(e) => setNewsTitle(e.target.value)}
                 required
-                className="w-full rounded-xl border border-mist bg-mist-light px-3.5 py-2 text-sm text-abyss focus:border-cyan-accent focus:bg-white focus:outline-none"
+                className="w-full rounded-xl border border-white/10 bg-[#060b1a]/80 px-3.5 py-2 text-sm text-white focus:border-[#3b82f6] focus:bg-[#101828]/85 backdrop-blur-md focus:outline-none"
               />
               <textarea
                 placeholder="Write the announcement details..."
@@ -383,13 +383,13 @@ function CoordinatorDashboard() {
                 onChange={(e) => setNewsMessage(e.target.value)}
                 rows={2}
                 required
-                className="w-full rounded-xl border border-mist bg-mist-light px-3.5 py-2 text-sm text-abyss focus:border-cyan-accent focus:bg-white focus:outline-none"
+                className="w-full rounded-xl border border-white/10 bg-[#060b1a]/80 px-3.5 py-2 text-sm text-white focus:border-[#3b82f6] focus:bg-[#101828]/85 backdrop-blur-md focus:outline-none"
               />
               <div className="flex justify-end">
                 <button
                   type="submit"
                   disabled={postingNews}
-                  className="rounded-xl bg-terracotta px-5 py-2 text-xs font-bold text-white transition hover:bg-terracotta/90 disabled:opacity-50"
+                  className="rounded-xl bg-[#155dfc] px-5 py-2 text-xs font-bold text-white transition hover:bg-[#05df72] hover:text-[#060b1a] hover:shadow-[0_0_16px_rgba(5,223,114,0.35)] disabled:opacity-50"
                 >
                   {postingNews ? 'Publishing...' : 'Publish Announcement'}
                 </button>
@@ -399,52 +399,52 @@ function CoordinatorDashboard() {
         )}
 
         {feedback && (
-          <div className="rounded-xl border border-mist bg-mist-light px-4 py-3 text-sm font-medium text-abyss">
+          <div className="rounded-xl border border-white/10 bg-[#060b1a]/80 px-4 py-3 text-sm font-medium text-white">
             {feedback}
           </div>
         )}
 
         {loading || !data ? (
-          <p className="text-sm text-ocean/65">Loading coordinator dashboard...</p>
+          <p className="text-sm text-[#99a1af]">Loading coordinator dashboard...</p>
         ) : (
           <>
             {/* SECTION 1: CLEAN OVERVIEW & QUICK ACCESS */}
             {activeSection === 'overview' && (
               <>
-                <section className="rounded-2xl bg-gradient-to-r from-abyss via-ocean to-abyss p-6 text-white shadow-md">
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-accent/50 bg-cyan-accent/20 px-3 py-0.5 text-xs font-semibold text-mist">
+                <section className="rounded-2xl bg-gradient-to-r from-[#0a1020]/95 via-[#101828]/95 to-[#0b1b3a]/95 border border-white/10 p-6 text-white shadow-md">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[#3b82f6]/40 bg-[#155dfc]/20 px-3 py-0.5 text-xs font-semibold text-[#d1d5dc]">
                     {profile?.department_name || 'Faculty Administration'}
                   </span>
                   <h2 className="mt-2 text-2xl font-extrabold">{displayName}</h2>
-                  <p className="mt-1 text-sm text-mist">
+                  <p className="mt-1 text-sm text-[#d1d5dc]">
                     {profile?.academic_title || 'Faculty Internship Coordinator'} — use the simple cards below or the left dropdown menu to jump straight to any task.
                   </p>
                 </section>
 
                 <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-                  <div className="rounded-2xl border border-mist bg-white p-5 shadow-sm">
-                    <p className="text-xs font-semibold uppercase tracking-wider text-ocean/65">
+                  <div className="rounded-2xl border border-white/10 bg-[#101828]/85 backdrop-blur-md p-5 shadow-sm">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-[#99a1af]">
                       Total Students
                     </p>
-                    <p className="mt-2 text-3xl font-extrabold text-abyss">
+                    <p className="mt-2 text-3xl font-extrabold text-white">
                       {data.stats.total_students}
                     </p>
                   </div>
 
-                  <div className="rounded-2xl border border-mist bg-white p-5 shadow-sm">
-                    <p className="text-xs font-semibold uppercase tracking-wider text-ocean/65">
+                  <div className="rounded-2xl border border-white/10 bg-[#101828]/85 backdrop-blur-md p-5 shadow-sm">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-[#99a1af]">
                       Total Supervisors
                     </p>
-                    <p className="mt-2 text-3xl font-extrabold text-terracotta">
+                    <p className="mt-2 text-3xl font-extrabold text-[#51a2ff]">
                       {data.stats.total_supervisors}
                     </p>
                   </div>
 
-                  <div className="rounded-2xl border border-mist bg-white p-5 shadow-sm">
-                    <p className="text-xs font-semibold uppercase tracking-wider text-ocean/65">
+                  <div className="rounded-2xl border border-white/10 bg-[#101828]/85 backdrop-blur-md p-5 shadow-sm">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-[#99a1af]">
                       Active Placements
                     </p>
-                    <p className="mt-2 text-3xl font-extrabold text-abyss">
+                    <p className="mt-2 text-3xl font-extrabold text-[#05df72]">
                       {data.stats.active_placements}
                     </p>
                   </div>
@@ -452,14 +452,14 @@ function CoordinatorDashboard() {
                   <div
                     className={`rounded-2xl border p-5 shadow-sm ${
                       data.stats.pending_logbooks > 0
-                        ? 'border-terracotta/50 bg-mist/35'
-                        : 'border-mist bg-white'
+                        ? 'border-[#3b82f6]/40 bg-[#155dfc]/10'
+                        : 'border-white/10 bg-white'
                     }`}
                   >
-                    <p className="text-xs font-semibold uppercase tracking-wider text-terracotta">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-[#51a2ff]">
                       Pending Logbooks
                     </p>
-                    <p className="mt-2 text-3xl font-extrabold text-abyss">
+                    <p className="mt-2 text-3xl font-extrabold text-white">
                       {data.stats.pending_logbooks}
                     </p>
                   </div>
@@ -470,15 +470,15 @@ function CoordinatorDashboard() {
                   <button
                     type="button"
                     onClick={() => setSearchParams({ section: 'profile' })}
-                    className="rounded-2xl border border-mist bg-white p-6 text-left shadow-sm transition hover:border-terracotta hover:shadow-md"
+                    className="rounded-2xl border border-white/10 bg-[#101828]/85 backdrop-blur-md p-6 text-left shadow-sm transition hover:border-[#3b82f6]/60 hover:shadow-md"
                   >
-                    <span className="inline-block rounded-lg bg-mist-light px-2.5 py-1 text-xs font-bold text-terracotta">
+                    <span className="inline-block rounded-lg bg-[#060b1a]/80 px-2.5 py-1 text-xs font-bold text-[#51a2ff]">
                       My Profile
                     </span>
-                    <h3 className="mt-3 text-lg font-bold text-abyss">
+                    <h3 className="mt-3 text-lg font-bold text-white">
                       My Biodata & Details
                     </h3>
-                    <p className="mt-1 text-sm text-ocean/80">
+                    <p className="mt-1 text-sm text-[#d1d5dc]">
                       View or edit your personal information, Staff ID, office, and contact details.
                     </p>
                   </button>
@@ -486,15 +486,15 @@ function CoordinatorDashboard() {
                   <button
                     type="button"
                     onClick={() => setSearchParams({ section: 'departments' })}
-                    className="rounded-2xl border border-mist bg-white p-6 text-left shadow-sm transition hover:border-terracotta hover:shadow-md"
+                    className="rounded-2xl border border-white/10 bg-[#101828]/85 backdrop-blur-md p-6 text-left shadow-sm transition hover:border-[#3b82f6]/60 hover:shadow-md"
                   >
-                    <span className="inline-block rounded-lg bg-mist-light px-2.5 py-1 text-xs font-bold text-terracotta">
+                    <span className="inline-block rounded-lg bg-[#060b1a]/80 px-2.5 py-1 text-xs font-bold text-[#51a2ff]">
                       {data.departments.length} Departments
                     </span>
-                    <h3 className="mt-3 text-lg font-bold text-abyss">
+                    <h3 className="mt-3 text-lg font-bold text-white">
                       Manage Departments
                     </h3>
-                    <p className="mt-1 text-sm text-ocean/80">
+                    <p className="mt-1 text-sm text-[#d1d5dc]">
                       See student & supervisor counts per department and add new departments.
                     </p>
                   </button>
@@ -502,15 +502,15 @@ function CoordinatorDashboard() {
                   <button
                     type="button"
                     onClick={() => setSearchParams({ section: 'students' })}
-                    className="rounded-2xl border border-mist bg-white p-6 text-left shadow-sm transition hover:border-terracotta hover:shadow-md"
+                    className="rounded-2xl border border-white/10 bg-[#101828]/85 backdrop-blur-md p-6 text-left shadow-sm transition hover:border-[#3b82f6]/60 hover:shadow-md"
                   >
-                    <span className="inline-block rounded-lg bg-mist/50 px-2.5 py-1 text-xs font-bold text-ocean">
+                    <span className="inline-block rounded-lg bg-[#1e2939] px-2.5 py-1 text-xs font-bold text-[#8ec5ff]">
                       {data.students.filter((s) => !s.supervisor_id).length} Unassigned
                     </span>
-                    <h3 className="mt-3 text-lg font-bold text-abyss">
+                    <h3 className="mt-3 text-lg font-bold text-white">
                       Students & Supervisor Assignment
                     </h3>
-                    <p className="mt-1 text-sm text-ocean/80">
+                    <p className="mt-1 text-sm text-[#d1d5dc]">
                       Search students by course or name, assign lecturers, and export CSV lists.
                     </p>
                   </button>
@@ -518,15 +518,15 @@ function CoordinatorDashboard() {
                   <button
                     type="button"
                     onClick={() => setShowNewsComposer(true)}
-                    className="rounded-2xl border border-mist bg-white p-6 text-left shadow-sm transition hover:border-terracotta hover:shadow-md"
+                    className="rounded-2xl border border-white/10 bg-[#101828]/85 backdrop-blur-md p-6 text-left shadow-sm transition hover:border-[#3b82f6]/60 hover:shadow-md"
                   >
-                    <span className="inline-block rounded-lg bg-mist/50 px-2.5 py-1 text-xs font-bold text-ocean">
+                    <span className="inline-block rounded-lg bg-[#1e2939] px-2.5 py-1 text-xs font-bold text-[#8ec5ff]">
                       Announcements
                     </span>
-                    <h3 className="mt-3 text-lg font-bold text-abyss">
+                    <h3 className="mt-3 text-lg font-bold text-white">
                       Post News or Notice
                     </h3>
-                    <p className="mt-1 text-sm text-ocean/80">
+                    <p className="mt-1 text-sm text-[#d1d5dc]">
                       Publish an update that immediately notifies users on the dashboard.
                     </p>
                   </button>
@@ -536,16 +536,16 @@ function CoordinatorDashboard() {
 
             {/* SECTION 2: DEDICATED COORDINATOR BIODATA */}
             {activeSection === 'profile' && (
-              <section className="overflow-hidden rounded-2xl border border-mist bg-white shadow-sm">
-                <div className="bg-gradient-to-r from-abyss to-ocean px-6 py-6 text-white">
+              <section className="overflow-hidden rounded-2xl border border-white/10 bg-[#101828]/85 backdrop-blur-md shadow-sm">
+                <div className="bg-gradient-to-r from-[#0a1020] to-[#11224d] border-b border-white/10 px-6 py-6 text-white">
                   <div className="flex flex-wrap items-center justify-between gap-4">
                     <div className="flex items-center gap-4">
-                      <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-terracotta text-lg font-extrabold text-abyss shadow">
+                      <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#155dfc] text-lg font-extrabold text-white shadow">
                         {initials || 'CO'}
                       </div>
                       <div>
                         <h2 className="text-xl font-extrabold text-white">{displayName}</h2>
-                        <p className="text-sm text-mist">
+                        <p className="text-sm text-[#d1d5dc]">
                           {profile?.academic_title || 'Faculty Internship Coordinator'}
                         </p>
                       </div>
@@ -554,7 +554,7 @@ function CoordinatorDashboard() {
                     <button
                       type="button"
                       onClick={() => setEditingBio(!editingBio)}
-                      className="rounded-xl bg-terracotta px-4 py-2 text-xs font-bold text-white transition hover:bg-terracotta/90"
+                      className="rounded-xl bg-[#155dfc] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#05df72] hover:text-[#060b1a] hover:shadow-[0_0_16px_rgba(5,223,114,0.35)]"
                     >
                       {editingBio ? 'Cancel Editing' : 'Edit My Biodata'}
                     </button>
@@ -565,7 +565,7 @@ function CoordinatorDashboard() {
                   {editingBio ? (
                     <form onSubmit={handleSaveBiodata} className="grid gap-4 sm:grid-cols-2">
                       <div>
-                        <label className="mb-1.5 block text-xs font-bold text-abyss">
+                        <label className="mb-1.5 block text-xs font-bold text-white">
                           Full Name
                         </label>
                         <input
@@ -574,12 +574,12 @@ function CoordinatorDashboard() {
                           onChange={(e) =>
                             setBioForm({ ...bioForm, full_name: e.target.value })
                           }
-                          className="w-full rounded-xl border border-mist bg-mist-light px-3.5 py-2.5 text-sm text-abyss focus:border-cyan-accent focus:bg-white focus:outline-none"
+                          className="w-full rounded-xl border border-white/10 bg-[#060b1a]/80 px-3.5 py-2.5 text-sm text-white focus:border-[#3b82f6] focus:bg-[#101828]/85 backdrop-blur-md focus:outline-none"
                         />
                       </div>
 
                       <div>
-                        <label className="mb-1.5 block text-xs font-bold text-abyss">
+                        <label className="mb-1.5 block text-xs font-bold text-white">
                           Staff ID
                         </label>
                         <input
@@ -588,12 +588,12 @@ function CoordinatorDashboard() {
                           onChange={(e) =>
                             setBioForm({ ...bioForm, staff_id: e.target.value })
                           }
-                          className="w-full rounded-xl border border-mist bg-mist-light px-3.5 py-2.5 text-sm text-abyss focus:border-cyan-accent focus:bg-white focus:outline-none"
+                          className="w-full rounded-xl border border-white/10 bg-[#060b1a]/80 px-3.5 py-2.5 text-sm text-white focus:border-[#3b82f6] focus:bg-[#101828]/85 backdrop-blur-md focus:outline-none"
                         />
                       </div>
 
                       <div>
-                        <label className="mb-1.5 block text-xs font-bold text-abyss">
+                        <label className="mb-1.5 block text-xs font-bold text-white">
                           Title / Position
                         </label>
                         <input
@@ -602,12 +602,12 @@ function CoordinatorDashboard() {
                           onChange={(e) =>
                             setBioForm({ ...bioForm, academic_title: e.target.value })
                           }
-                          className="w-full rounded-xl border border-mist bg-mist-light px-3.5 py-2.5 text-sm text-abyss focus:border-cyan-accent focus:bg-white focus:outline-none"
+                          className="w-full rounded-xl border border-white/10 bg-[#060b1a]/80 px-3.5 py-2.5 text-sm text-white focus:border-[#3b82f6] focus:bg-[#101828]/85 backdrop-blur-md focus:outline-none"
                         />
                       </div>
 
                       <div>
-                        <label className="mb-1.5 block text-xs font-bold text-abyss">
+                        <label className="mb-1.5 block text-xs font-bold text-white">
                           Office Location
                         </label>
                         <input
@@ -616,12 +616,12 @@ function CoordinatorDashboard() {
                           onChange={(e) =>
                             setBioForm({ ...bioForm, office_location: e.target.value })
                           }
-                          className="w-full rounded-xl border border-mist bg-mist-light px-3.5 py-2.5 text-sm text-abyss focus:border-cyan-accent focus:bg-white focus:outline-none"
+                          className="w-full rounded-xl border border-white/10 bg-[#060b1a]/80 px-3.5 py-2.5 text-sm text-white focus:border-[#3b82f6] focus:bg-[#101828]/85 backdrop-blur-md focus:outline-none"
                         />
                       </div>
 
                       <div>
-                        <label className="mb-1.5 block text-xs font-bold text-abyss">
+                        <label className="mb-1.5 block text-xs font-bold text-white">
                           Phone Number
                         </label>
                         <input
@@ -630,7 +630,7 @@ function CoordinatorDashboard() {
                           onChange={(e) =>
                             setBioForm({ ...bioForm, phone_number: e.target.value })
                           }
-                          className="w-full rounded-xl border border-mist bg-mist-light px-3.5 py-2.5 text-sm text-abyss focus:border-cyan-accent focus:bg-white focus:outline-none"
+                          className="w-full rounded-xl border border-white/10 bg-[#060b1a]/80 px-3.5 py-2.5 text-sm text-white focus:border-[#3b82f6] focus:bg-[#101828]/85 backdrop-blur-md focus:outline-none"
                         />
                       </div>
 
@@ -638,7 +638,7 @@ function CoordinatorDashboard() {
                         <button
                           type="submit"
                           disabled={savingBio}
-                          className="w-full rounded-xl bg-ocean py-2.5 text-sm font-semibold text-white hover:bg-abyss disabled:opacity-50"
+                          className="w-full rounded-xl bg-[#155dfc] py-2.5 text-sm font-semibold text-white hover:bg-[#05df72] hover:text-[#060b1a] hover:shadow-[0_0_16px_rgba(5,223,114,0.35)] disabled:opacity-50"
                         >
                           {savingBio ? 'Saving...' : 'Save Changes'}
                         </button>
@@ -646,41 +646,41 @@ function CoordinatorDashboard() {
                     </form>
                   ) : (
                     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                      <div className="rounded-xl border border-mist/50 bg-mist-light p-4">
-                        <p className="text-xs font-medium text-ocean/65">Full Name</p>
-                        <p className="mt-1 text-base font-bold text-abyss">
+                      <div className="rounded-xl border border-white/10 bg-[#060b1a]/80 p-4">
+                        <p className="text-xs font-medium text-[#99a1af]">Full Name</p>
+                        <p className="mt-1 text-base font-bold text-white">
                           {displayName}
                         </p>
                       </div>
-                      <div className="rounded-xl border border-mist/50 bg-mist-light p-4">
-                        <p className="text-xs font-medium text-ocean/65">Department</p>
-                        <p className="mt-1 text-base font-bold text-abyss">
+                      <div className="rounded-xl border border-white/10 bg-[#060b1a]/80 p-4">
+                        <p className="text-xs font-medium text-[#99a1af]">Department</p>
+                        <p className="mt-1 text-base font-bold text-white">
                           {profile?.department_name || 'Faculty-Wide'}
                         </p>
                       </div>
-                      <div className="rounded-xl border border-mist/50 bg-mist-light p-4">
-                        <p className="text-xs font-medium text-ocean/65">Staff ID</p>
-                        <p className="mt-1 text-base font-bold text-abyss">
+                      <div className="rounded-xl border border-white/10 bg-[#060b1a]/80 p-4">
+                        <p className="text-xs font-medium text-[#99a1af]">Staff ID</p>
+                        <p className="mt-1 text-base font-bold text-white">
                           {profile?.staff_id || 'Not set'}
                         </p>
                       </div>
-                      <div className="rounded-xl border border-mist/50 bg-mist-light p-4">
-                        <p className="text-xs font-medium text-ocean/65">
+                      <div className="rounded-xl border border-white/10 bg-[#060b1a]/80 p-4">
+                        <p className="text-xs font-medium text-[#99a1af]">
                           Office Location
                         </p>
-                        <p className="mt-1 text-base font-bold text-abyss">
+                        <p className="mt-1 text-base font-bold text-white">
                           {profile?.office_location || 'Not specified'}
                         </p>
                       </div>
-                      <div className="rounded-xl border border-mist/50 bg-mist-light p-4">
-                        <p className="text-xs font-medium text-ocean/65">Email</p>
-                        <p className="mt-1 text-base font-bold text-abyss">
+                      <div className="rounded-xl border border-white/10 bg-[#060b1a]/80 p-4">
+                        <p className="text-xs font-medium text-[#99a1af]">Email</p>
+                        <p className="mt-1 text-base font-bold text-white">
                           {profile?.email || 'Not set'}
                         </p>
                       </div>
-                      <div className="rounded-xl border border-mist/50 bg-mist-light p-4">
-                        <p className="text-xs font-medium text-ocean/65">Phone</p>
-                        <p className="mt-1 text-base font-bold text-abyss">
+                      <div className="rounded-xl border border-white/10 bg-[#060b1a]/80 p-4">
+                        <p className="text-xs font-medium text-[#99a1af]">Phone</p>
+                        <p className="mt-1 text-base font-bold text-white">
                           {profile?.phone_number || 'Not set'}
                         </p>
                       </div>
@@ -692,11 +692,11 @@ function CoordinatorDashboard() {
 
             {/* SECTION 3: DEDICATED DEPARTMENTS PAGE */}
             {activeSection === 'departments' && (
-              <section className="rounded-2xl border border-mist bg-white p-6 shadow-sm">
+              <section className="rounded-2xl border border-white/10 bg-[#101828]/85 backdrop-blur-md p-6 shadow-sm">
                 <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
                   <div>
-                    <h2 className="text-xl font-bold text-abyss">Departments</h2>
-                    <p className="text-sm text-ocean/65">
+                    <h2 className="text-xl font-bold text-white">Departments</h2>
+                    <p className="text-sm text-[#99a1af]">
                       View student and supervisor distribution or add a new department.
                     </p>
                   </div>
@@ -706,11 +706,11 @@ function CoordinatorDashboard() {
                       placeholder="New department name..."
                       value={newDeptName}
                       onChange={(e) => setNewDeptName(e.target.value)}
-                      className="rounded-xl border border-mist bg-mist-light px-3.5 py-2 text-sm text-abyss focus:border-cyan-accent focus:bg-white focus:outline-none"
+                      className="rounded-xl border border-white/10 bg-[#060b1a]/80 px-3.5 py-2 text-sm text-white focus:border-[#3b82f6] focus:bg-[#101828]/85 backdrop-blur-md focus:outline-none"
                     />
                     <button
                       type="submit"
-                      className="rounded-xl bg-ocean px-4 py-2 text-sm font-semibold text-white hover:bg-abyss"
+                      className="rounded-xl bg-[#155dfc] px-4 py-2 text-sm font-semibold text-white hover:bg-[#05df72] hover:text-[#060b1a] hover:shadow-[0_0_16px_rgba(5,223,114,0.35)]"
                     >
                       + Add Department
                     </button>
@@ -718,11 +718,11 @@ function CoordinatorDashboard() {
                 </div>
 
                 {data.departments.length === 0 ? (
-                  <p className="text-sm text-ocean/65">No departments yet.</p>
+                  <p className="text-sm text-[#99a1af]">No departments yet.</p>
                 ) : (
                   <table className="w-full text-left text-sm">
                     <thead>
-                      <tr className="border-b border-mist text-xs uppercase tracking-wider text-ocean/65">
+                      <tr className="border-b border-white/10 text-xs uppercase tracking-wider text-[#99a1af]">
                         <th className="pb-3">Department Name</th>
                         <th className="pb-3">Students</th>
                         <th className="pb-3">Supervisors</th>
@@ -732,11 +732,11 @@ function CoordinatorDashboard() {
                       {data.departments.map((dept) => (
                         <tr
                           key={dept.id}
-                          className="border-b border-mist/50 last:border-0"
+                          className="border-b border-white/10 last:border-0"
                         >
-                          <td className="py-3.5 font-bold text-abyss">{dept.name}</td>
-                          <td className="py-3.5 text-ocean">{dept.students}</td>
-                          <td className="py-3.5 text-ocean">{dept.supervisors}</td>
+                          <td className="py-3.5 font-bold text-white">{dept.name}</td>
+                          <td className="py-3.5 text-[#8ec5ff]">{dept.students}</td>
+                          <td className="py-3.5 text-[#8ec5ff]">{dept.supervisors}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -747,13 +747,13 @@ function CoordinatorDashboard() {
 
             {/* SECTION 4: DEDICATED STUDENTS & SUPERVISOR ASSIGNMENT */}
             {activeSection === 'students' && (
-              <section className="rounded-2xl border border-mist bg-white p-6 shadow-sm">
+              <section className="rounded-2xl border border-white/10 bg-[#101828]/85 backdrop-blur-md p-6 shadow-sm">
                 <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
                   <div>
-                    <h2 className="text-xl font-bold text-abyss">
+                    <h2 className="text-xl font-bold text-white">
                       Students & Supervisor Assignment
                     </h2>
-                    <p className="text-sm text-ocean/65">
+                    <p className="text-sm text-[#99a1af]">
                       Search students, assign lecturers using the dropdown, or export the directory.
                     </p>
                   </div>
@@ -762,7 +762,7 @@ function CoordinatorDashboard() {
                     type="button"
                     onClick={handleExportCSV}
                     disabled={filteredStudents.length === 0}
-                    className="inline-flex items-center gap-2 rounded-xl border border-mist bg-mist/30 px-4 py-2 text-xs font-semibold text-ocean transition hover:bg-mist/60 disabled:opacity-50"
+                    className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-[#1e2939]/60 px-4 py-2 text-xs font-semibold text-[#8ec5ff] transition hover:bg-[#1e2939] disabled:opacity-50"
                   >
                     Export Directory CSV
                   </button>
@@ -774,7 +774,7 @@ function CoordinatorDashboard() {
                     placeholder="Search by student name, course, Reg No., or workplace..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full max-w-sm rounded-xl border border-mist bg-mist-light px-4 py-2.5 text-sm text-abyss placeholder-ocean/40 focus:border-cyan-accent focus:bg-white focus:outline-none"
+                    className="w-full max-w-sm rounded-xl border border-white/10 bg-[#060b1a]/80 px-4 py-2.5 text-sm text-white placeholder-[#6a7282] focus:border-[#3b82f6] focus:bg-[#101828]/85 backdrop-blur-md focus:outline-none"
                   />
 
                   <div className="flex gap-2">
@@ -797,8 +797,8 @@ function CoordinatorDashboard() {
                         onClick={() => setAssignFilter(tab.id)}
                         className={`rounded-lg px-3.5 py-2 text-xs font-semibold transition ${
                           assignFilter === tab.id
-                            ? 'bg-ocean text-white'
-                            : 'border border-mist bg-white text-ocean/80 hover:bg-mist-light'
+                            ? 'bg-[#155dfc] text-white'
+                            : 'border border-white/10 bg-[#101828]/85 backdrop-blur-md text-[#d1d5dc] hover:bg-[#060b1a]/80'
                         }`}
                       >
                         {tab.label}
@@ -808,14 +808,14 @@ function CoordinatorDashboard() {
                 </div>
 
                 {filteredStudents.length === 0 ? (
-                  <div className="rounded-xl border border-dashed border-mist bg-mist-light p-8 text-center text-sm text-ocean/65">
+                  <div className="rounded-xl border border-dashed border-white/10 bg-[#060b1a]/80 p-8 text-center text-sm text-[#99a1af]">
                     No students match your search filter.
                   </div>
                 ) : (
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-sm">
                       <thead>
-                        <tr className="border-b border-mist text-xs uppercase tracking-wider text-ocean/65">
+                        <tr className="border-b border-white/10 text-xs uppercase tracking-wider text-[#99a1af]">
                           <th className="pb-3">Student</th>
                           <th className="pb-3">Course / Program</th>
                           <th className="pb-3">Place of Internship</th>
@@ -826,34 +826,34 @@ function CoordinatorDashboard() {
                         {filteredStudents.map((student) => (
                           <tr
                             key={student.id}
-                            className="border-b border-mist/50 transition hover:bg-mist-light last:border-0"
+                            className="border-b border-white/10 transition hover:bg-[#060b1a]/80 last:border-0"
                           >
                             <td className="py-3.5 pr-4">
                               <Link
                                 to={`/lecturer/student/${student.id}`}
-                                className="font-bold text-abyss hover:text-terracotta hover:underline"
+                                className="font-bold text-white hover:text-[#51a2ff] hover:underline"
                               >
                                 {student.full_name}
                               </Link>
-                              <p className="text-xs text-ocean/65">
+                              <p className="text-xs text-[#99a1af]">
                                 {student.student_id_number || `@${student.username}`}
                               </p>
                             </td>
 
                             <td className="py-3.5 pr-4">
-                              <p className="font-medium text-abyss">
+                              <p className="font-medium text-white">
                                 {student.major || 'Not specified'}
                               </p>
-                              <p className="text-xs text-ocean/65">
+                              <p className="text-xs text-[#99a1af]">
                                 {student.department || 'No dept'}
                                 {student.year_of_study ? ` • Year ${student.year_of_study}` : ''}
                                 {student.semester ? ` (${student.semester})` : ''}
                               </p>
                             </td>
 
-                            <td className="py-3.5 pr-4 text-ocean">
+                            <td className="py-3.5 pr-4 text-[#8ec5ff]">
                               {student.placement_company || (
-                                <span className="text-xs font-medium text-terracotta">
+                                <span className="text-xs font-medium text-[#51a2ff]">
                                   Not assigned
                                 </span>
                               )}
@@ -865,10 +865,10 @@ function CoordinatorDashboard() {
                                 onChange={(e) =>
                                   handleAssignSupervisor(student.id, e.target.value)
                                 }
-                                className={`rounded-xl border px-3 py-2 text-xs font-semibold focus:border-cyan-accent focus:outline-none ${
+                                className={`rounded-xl border px-3 py-2 text-xs font-semibold focus:border-[#3b82f6] focus:outline-none ${
                                   student.supervisor_id
-                                    ? 'border-mist bg-mist-light text-abyss'
-                                    : 'border-terracotta/50 bg-mist-light text-terracotta'
+                                    ? 'border-white/10 bg-[#060b1a]/80 text-white'
+                                    : 'border-[#3b82f6]/40 bg-[#060b1a]/80 text-[#51a2ff]'
                                 }`}
                               >
                                 <option value="">-- Unassigned --</option>

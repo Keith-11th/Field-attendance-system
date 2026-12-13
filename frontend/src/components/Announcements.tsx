@@ -57,12 +57,12 @@ function Announcements() {
   return (
     <PortalLayout pageTitle="News & Announcements">
       <div className="space-y-6">
-        <section className="rounded-2xl bg-gradient-to-r from-abyss via-ocean to-abyss p-6 text-white shadow-md">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-accent/50 bg-cyan-accent/20 px-3 py-0.5 text-xs font-semibold text-mist">
+        <section className="rounded-2xl bg-gradient-to-r from-[#0a1020]/95 via-[#101828]/95 to-[#0b1b3a]/95 border border-white/10 p-6 text-white shadow-md">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#3b82f6]/40 bg-[#155dfc]/20 px-3 py-0.5 text-xs font-semibold text-[#d1d5dc]">
             Notice Board
           </span>
           <h2 className="mt-2 text-2xl font-extrabold">News & Announcements</h2>
-          <p className="mt-1 text-sm text-mist">
+          <p className="mt-1 text-sm text-[#d1d5dc]">
             Stay up to date with site visit schedules, deadlines, and faculty updates.
           </p>
         </section>
@@ -70,9 +70,9 @@ function Announcements() {
         {canPost && (
           <form
             onSubmit={handlePost}
-            className="rounded-2xl border border-mist bg-white p-6 shadow-sm"
+            className="rounded-2xl border border-white/10 bg-[#101828]/85 backdrop-blur-md p-6 shadow-sm"
           >
-            <h3 className="mb-4 text-base font-bold text-abyss">
+            <h3 className="mb-4 text-base font-bold text-white">
               Publish New Announcement
             </h3>
             <input
@@ -81,7 +81,7 @@ function Announcements() {
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               required
-              className="mb-3 w-full rounded-xl border border-mist bg-mist-light px-3.5 py-2.5 text-sm text-abyss focus:border-cyan-accent focus:bg-white focus:outline-none"
+              className="mb-3 w-full rounded-xl border border-white/10 bg-[#060b1a]/80 px-3.5 py-2.5 text-sm text-white focus:border-[#3b82f6] focus:bg-[#101828]/85 backdrop-blur-md focus:outline-none"
             />
             <textarea
               placeholder="Write announcement message..."
@@ -89,12 +89,12 @@ function Announcements() {
               onChange={(e) => setMessage(e.target.value)}
               rows={3}
               required
-              className="mb-4 w-full rounded-xl border border-mist bg-mist-light px-3.5 py-2.5 text-sm text-abyss focus:border-cyan-accent focus:bg-white focus:outline-none"
+              className="mb-4 w-full rounded-xl border border-white/10 bg-[#060b1a]/80 px-3.5 py-2.5 text-sm text-white focus:border-[#3b82f6] focus:bg-[#101828]/85 backdrop-blur-md focus:outline-none"
             />
             <button
               type="submit"
               disabled={posting}
-              className="rounded-xl bg-terracotta px-5 py-2.5 text-sm font-bold text-white transition hover:bg-terracotta/90 disabled:opacity-50"
+              className="rounded-xl bg-[#155dfc] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#05df72] hover:text-[#060b1a] hover:shadow-[0_0_16px_rgba(5,223,114,0.35)] disabled:opacity-50"
             >
               {posting ? 'Publishing...' : 'Publish Announcement'}
             </button>
@@ -102,9 +102,9 @@ function Announcements() {
         )}
 
         {loading ? (
-          <p className="text-sm text-ocean/65">Loading announcements...</p>
+          <p className="text-sm text-[#99a1af]">Loading announcements...</p>
         ) : announcements.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-mist bg-white p-8 text-center text-sm text-ocean/65">
+          <div className="rounded-2xl border border-dashed border-white/10 bg-[#101828]/85 backdrop-blur-md p-8 text-center text-sm text-[#99a1af]">
             No announcements yet.
           </div>
         ) : (
@@ -112,19 +112,19 @@ function Announcements() {
             {announcements.map((item) => (
               <div
                 key={item.id}
-                className="rounded-2xl border border-mist bg-white p-6 shadow-sm"
+                className="rounded-2xl border border-white/10 bg-[#101828]/85 backdrop-blur-md p-6 shadow-sm"
               >
                 <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                  <h3 className="text-base font-bold text-abyss">{item.title}</h3>
-                  <span className="rounded-full bg-mist-light px-2.5 py-0.5 text-xs font-semibold text-terracotta">
+                  <h3 className="text-base font-bold text-white">{item.title}</h3>
+                  <span className="rounded-full bg-[#060b1a]/80 px-2.5 py-0.5 text-xs font-semibold text-[#51a2ff]">
                     {new Date(item.created_at).toLocaleDateString()}
                   </span>
                 </div>
-                <p className="mb-3 whitespace-pre-line text-sm text-ocean">
+                <p className="mb-3 whitespace-pre-line text-sm text-[#8ec5ff]">
                   {item.message}
                 </p>
-                <p className="text-xs text-mist/80">
-                  Posted by <strong className="text-abyss">{item.created_by_name}</strong>
+                <p className="text-xs text-ink-muted">
+                  Posted by <strong className="text-white">{item.created_by_name}</strong>
                 </p>
               </div>
             ))}

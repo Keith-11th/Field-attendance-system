@@ -1,4 +1,5 @@
 from django.contrib.auth.models import User
+from django.core.cache import cache
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
 from rest_framework.test import APIClient
@@ -14,10 +15,16 @@ from .models import Announcement, Attendance, Department, LogbookEntry, Placemen
         'DEFAULT_PERMISSION_CLASSES': (
             'rest_framework.permissions.IsAuthenticated',
         ),
+        'DEFAULT_THROTTLE_RATES': {
+            'anon': '1000/minute',
+            'user': '1000/minute',
+            'auth': '1000/minute',
+        },
     },
 )
 class FieldAttendanceSecurityAndMVPTests(TestCase):
     def setUp(self):
+        cache.clear()
         self.client = APIClient()
         self.dept = Department.objects.create(name='Computer Science')
 
@@ -56,24 +63,40 @@ class FieldAttendanceSecurityAndMVPTests(TestCase):
         )
         self.assertEqual(blocked.status_code, 400)
 
-        # With valid invite code -> allowed
+        # With valid invite code & full name with spaces -> allowed
         allowed = self.client.post(
             '/api/accounts/register/',
             {
-                'username': 'reallec',
-                'email': 'real@uni.edu',
+                'username': 'Karl Chris Frank',
+                'email': 'karl@uni.edu',
                 'password': 'StrongPass!2026',
                 'role': 'lecturer',
                 'invite_code': 'TEST-STAFF-CODE',
             },
         )
         self.assertEqual(allowed.status_code, 201)
-        self.assertEqual(User.objects.get(username='reallec').profile.role, 'lecturer')
+        created_user = User.objects.get(username='Karl Chris Frank')
+        self.assertEqual(created_user.profile.role, 'lecturer')
+        self.assertEqual(created_user.profile.full_name, 'Karl Chris Frank')
+
+        # Case-insensitive full-name login with extra spaces -> succeeds
+        login_res = self.client.post(
+            '/api/token/',
+            {'username': '  karl   chris frank ', 'password': 'StrongPass!2026'},
+        )
+        self.assertEqual(login_res.status_code, 200)
+
+        # Special characters in full name -> rejected
+        bad_chars = self.client.post(
+            '/api/accounts/register/',
+            {'username': 'Karl_123!', 'email': 'badchar@uni.edu', 'password': 'StrongPass!2026', 'role': 'student'},
+        )
+        self.assertEqual(bad_chars.status_code, 400)
 
         # Invalid role -> rejected
         bad_role = self.client.post(
             '/api/accounts/register/',
-            {'username': 'badrole', 'email': 'bad@uni.edu', 'password': 'StrongPass!2026', 'role': 'hacker'},
+            {'username': 'Bad Role User', 'email': 'bad@uni.edu', 'password': 'StrongPass!2026', 'role': 'hacker'},
         )
         self.assertEqual(bad_role.status_code, 400)
 

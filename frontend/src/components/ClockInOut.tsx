@@ -123,24 +123,26 @@ function ClockInOut({ onStatusChange }: ClockInOutProps) {
   };
 
   return (
-    <div className="rounded-2xl border border-mist bg-white p-6 shadow-sm">
+    <div className="rounded-2xl border border-white/10 bg-[#101828]/85 backdrop-blur-md p-6 shadow-sm">
       <div className="mb-4 flex items-center justify-between">
         <div>
-          <h2 className="text-base font-bold text-abyss">Daily GPS Attendance</h2>
-          <p className="text-xs text-ocean/65">
+          <h2 className="text-base font-bold text-white">Daily GPS Attendance</h2>
+          <p className="text-xs text-[#99a1af]">
             Verify presence at your internship workplace
           </p>
         </div>
         <span
           className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${
             isClockedIn
-              ? 'bg-ocean text-white'
-              : 'border border-mist bg-mist-light text-ocean'
+              ? 'border border-[#05df72]/40 bg-[#05df72]/15 text-[#05df72]'
+              : 'border border-white/10 bg-[#1e2939] text-[#8ec5ff]'
           }`}
         >
           <span
             className={`h-2 w-2 rounded-full ${
-              isClockedIn ? 'bg-terracotta' : 'bg-cyan-accent'
+              isClockedIn
+                ? 'animate-pulse bg-[#05df72] shadow-[0_0_8px_#05df72]'
+                : 'bg-cyan-accent'
             }`}
           />
           {isClockedIn ? 'Clocked In' : 'Clocked Out'}
@@ -148,7 +150,7 @@ function ClockInOut({ onStatusChange }: ClockInOutProps) {
       </div>
 
       {isClockedIn && lastClockIn && (
-        <div className="mb-4 rounded-xl bg-mist/30 px-3.5 py-2 text-xs text-abyss">
+        <div className="mb-4 rounded-xl bg-[#1e2939]/60 px-3.5 py-2 text-xs text-white">
           Active session since:{' '}
           <span className="font-semibold">
             {new Date(lastClockIn).toLocaleString()}
@@ -156,10 +158,10 @@ function ClockInOut({ onStatusChange }: ClockInOutProps) {
         </div>
       )}
 
-      <div className="mb-5 flex items-center justify-between rounded-xl border border-mist bg-mist-light px-3.5 py-2.5 text-xs text-abyss">
+      <div className="mb-5 flex items-center justify-between rounded-xl border border-white/10 bg-[#060b1a]/80 px-3.5 py-2.5 text-xs text-white">
         <div className="flex items-center gap-2">
           <svg
-            className="h-4 w-4 text-cyan-accent"
+            className="h-4 w-4 text-[#05df72]"
             fill="none"
             viewBox="0 0 24 24"
             stroke="currentColor"
@@ -191,7 +193,7 @@ function ClockInOut({ onStatusChange }: ClockInOutProps) {
           type="button"
           onClick={acquireLocation}
           disabled={locating}
-          className="rounded-lg border border-mist bg-white px-2.5 py-1 text-xs font-semibold text-terracotta transition hover:bg-mist-light disabled:opacity-50"
+          className="rounded-lg border border-white/10 bg-[#101828]/85 backdrop-blur-md px-2.5 py-1 text-xs font-semibold text-[#51a2ff] transition hover:bg-[#060b1a]/80 disabled:opacity-50"
         >
           Retry GPS
         </button>
@@ -202,7 +204,7 @@ function ClockInOut({ onStatusChange }: ClockInOutProps) {
           type="button"
           onClick={() => handleClockAction('in')}
           disabled={loading || locating || isClockedIn}
-          className="rounded-xl bg-ocean px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-abyss disabled:cursor-not-allowed disabled:opacity-45"
+          className="rounded-xl bg-green-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-green-500 hover:shadow-[0_0_16px_rgba(34,197,94,0.35)] disabled:cursor-not-allowed disabled:opacity-45"
         >
           {loading && !isClockedIn ? 'Clocking In...' : 'Clock In'}
         </button>
@@ -210,7 +212,7 @@ function ClockInOut({ onStatusChange }: ClockInOutProps) {
           type="button"
           onClick={() => handleClockAction('out')}
           disabled={loading || locating || !isClockedIn}
-          className="rounded-xl border border-terracotta bg-terracotta px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-terracotta/90 disabled:cursor-not-allowed disabled:opacity-45"
+          className="rounded-xl bg-red-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-red-500 hover:shadow-[0_0_16px_rgba(239,68,68,0.35)] disabled:cursor-not-allowed disabled:opacity-45"
         >
           {loading && isClockedIn ? 'Clocking Out...' : 'Clock Out'}
         </button>
@@ -220,8 +222,8 @@ function ClockInOut({ onStatusChange }: ClockInOutProps) {
         <div
           className={`mt-4 rounded-xl border p-3 text-xs font-medium ${
             isError
-              ? 'border-terracotta/50 bg-mist-light text-terracotta'
-              : 'border-mist bg-mist-light text-abyss'
+              ? 'border-[#3b82f6]/40 bg-[#060b1a]/80 text-[#51a2ff]'
+              : 'border-white/10 bg-[#060b1a]/80 text-white'
           }`}
         >
           {statusMessage}
